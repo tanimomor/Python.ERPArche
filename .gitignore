@@ -1,5 +1,11 @@
-# Object file
-*.o
+# Python
+__pycache__/
+*.py[cod]
+*.log
 
-# Ada Library Information
-*.ali
+# Virtual Environment
+venv/
+
+# IDE files
+.idea/
+.vscode/
