@@ -1,7 +1,9 @@
 from fastapi import FastAPI
 from app.database.database import engine, Base
-from app.routers import product
 from loguru import logger
+
+from app.routers.products import product
+
 app = FastAPI()
 
 # Create the database tables

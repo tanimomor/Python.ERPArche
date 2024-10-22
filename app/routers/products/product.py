@@ -3,8 +3,8 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database.database import SessionLocal
-from app.models.product import Product
-from app.schemas.product import ProductCreate, ProductResponse
+from app.models.products.product import Product
+from app.schemas.products.product import ProductResponse, ProductCreate
 
 router = APIRouter()
 
