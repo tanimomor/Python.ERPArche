@@ -22,13 +22,18 @@ pip install -r requirements.txt
 ### Step 4: Environment Variables
 Edit the .env file to ensure your database credentials and settings are correct. It should look like this:
 ```bash
-# .env
-DB_USER=postgres
-DB_PASSWORD=test1234!
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=WafiArche
-DB_DRIVER=postgresql
+DATABASE_URL=postgresql://postgres:test1234!@localhost/newtest
+```
+
+### Step 4: Environment Variables
+Edit the .env file to ensure your database credentials and settings are correct. It should look like this:
+
+
+
+```bash
+alembic upgrade head
+alembic revision --autogenerate -m "Your migration message"
+alembic current
 ```
 
 ### Step 5: Running the FastAPI Server

@@ -1,10 +1,8 @@
 from sqlalchemy import Column, Integer, DateTime, Float, ForeignKey
 from sqlalchemy.orm import relationship
-from sqlalchemy.ext.declarative import declarative_base
 
 from app.models.leave_types.leave_types import LeaveType
-
-Base = declarative_base()
+from app.database.database import Base
 
 class MyLeave(Base):
     __tablename__ = 'my_leaves'

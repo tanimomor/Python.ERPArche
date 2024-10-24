@@ -1,18 +1,15 @@
-from sqlalchemy import Column, Integer, String
-from sqlalchemy.orm import relationship
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy import Column, Integer, String, Boolean
+from app.database.database import Base
 
-Base = declarative_base()
+class ExpenseCategory(Base):
+    __tablename__ = 'expense_categories'
 
-class Employee(Base):
-    __tablename__ = 'employees'
-
-    id = Column(Integer, primary_key=True)
-    name = Column(String, nullable=False)
-    address = Column(String)
-    phone_number = Column(String, nullable=False)
-    email = Column(String)
-    designation = Column(String)
+    id = Column(Integer, primary_key=True, autoincrement=True)  # Primary Key
+    category = Column(String, nullable=False)  # Required category
+    code = Column(String, nullable=False)  # Required code
+    type = Column(String, nullable=False)  # Required type
+    icon = Column(String, nullable=True)  # Optional icon
+    is_active = Column(Boolean, default=True)  # Boolean flag for active status
 
     def __repr__(self):
-        return f"<Employee(id={self.id}, name='{self.name}')>"
+        return f"<ExpenseCategory(id={self.id}, category='{self.category}', code='{self.code}', type='{self.type}', is_active={self.is_active})>"

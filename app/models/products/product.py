@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, String, Float
-from app.database.database import Base
+
 
 class Product(Base):
     __tablename__ = "products"

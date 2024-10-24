@@ -1,8 +1,7 @@
-from datetime import datetime
 from sqlalchemy import Column, Integer, String, DateTime
-from sqlalchemy.orm import relationship
+from app.database.database import Base
 
-class PublicHoliday:
+class PublicHoliday(Base):
     __tablename__ = 'public_holidays'
 
     id = Column(Integer, primary_key=True)

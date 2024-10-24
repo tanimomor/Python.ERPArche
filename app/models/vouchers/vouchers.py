@@ -1,7 +1,15 @@
 from sqlalchemy import Column, Integer, String, ForeignKey, Enum as SqlEnum, Numeric
 from sqlalchemy.orm import relationship
+from app.database.database import Base
+from enum import Enum
 
-class Voucher:
+class VoucherType(Enum):
+    CASH = "cash"
+    CREDIT = "credit"
+    DEBIT = "debit"
+    GIFT = "gift"
+
+class Voucher(Base):
     __tablename__ = 'vouchers'
 
     id = Column(Integer, primary_key=True)
@@ -16,8 +24,7 @@ class Voucher:
     def __repr__(self):
         return f"<Voucher(id={self.id}, voucher_number='{self.voucher_number}', voucher_type={self.voucher_type})>"
 
-
-class VoucherDetail:
+class VoucherDetail(Base):  # Make sure to inherit from Base
     __tablename__ = 'voucher_details'
 
     id = Column(Integer, primary_key=True)

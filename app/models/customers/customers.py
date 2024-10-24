@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Integer, String
+from app.database.database import Base
 
-class Customer:
+class Customer(Base):
     __tablename__ = 'customers'
 
     id = Column(Integer, primary_key=True)  # Primary key

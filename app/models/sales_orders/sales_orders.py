@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Enum as SqlEnum
 from sqlalchemy.orm import relationship# Adjust import based on your actual location
 from enum import Enum
+from app.database.database import Base
 
 class SalesOrderStatus(Enum):
     PENDING = "Pending"
@@ -8,7 +9,7 @@ class SalesOrderStatus(Enum):
     CANCELED = "Canceled"
 
 
-class SalesOrder:
+class SalesOrder(Base):
     __tablename__ = 'sales_orders'
 
     id = Column(Integer, primary_key=True)
