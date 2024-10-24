@@ -1,0 +1,13 @@
+from sqlalchemy import Column, Integer, String, Numeric
+
+class Product:
+    __tablename__ = 'products'
+
+    id = Column(Integer, primary_key=True)  # Primary key
+    name = Column(String, nullable=False)  # Required name field
+    code = Column(String, nullable=False)  # Required product code
+    purchase_price = Column(Numeric(10, 2))  # Purchase price with precision for decimal values
+    sale_price = Column(Numeric(10, 2))  # Sale price with precision for decimal values
+
+    def __repr__(self):
+        return f"<Product(id={self.id}, name='{self.name}', code='{self.code}')>"
