@@ -1,16 +1,20 @@
 import os
 import sys
 
-# Define the base paths
+# Define the base paths and file names
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-APP_DIRS = ['repositories', 'routers', 'schemas']
+APP_DIRS = {
+    'repositories': 'repository.py',
+    'routers': 'router.py',
+    'schemas': 'schema.py'
+}
 
 
 def create_myapp_dirs(app_name):
-    for app_dir in APP_DIRS:
+    for app_dir, file_name in APP_DIRS.items():
         # Define the directory and file path
         dir_path = os.path.join(BASE_DIR, 'app', app_dir, app_name)
-        file_path = os.path.join(dir_path, f'{app_name}.py')
+        file_path = os.path.join(dir_path, file_name)
 
         # Create the directory if it doesn't exist
         os.makedirs(dir_path, exist_ok=True)
