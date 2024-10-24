@@ -6,7 +6,8 @@ from app.models.leave_allowance.leave_allowance import LeaveAllowance, LeaveType
 from app.schemas.leave_allowance.leave_allowance import LeaveTypeCreate, LeaveTypeSchema, LeaveAllowanceCreate, LeaveAllowanceSchema, \
     LeaveTypeUpdate, LeaveAllowanceSchemaS, LeaveTypeSchemaOutput, LeaveTypeSchemaUpdate
 
-router = APIRouter(prefix="/Leave",tags=["Leave Allowance"])  # Create a new API router
+# router = APIRouter(prefix="/Leave",tags=["Leave Allowance"])  # Create a new API router
+router = APIRouter()  # Create a new API router
 
 
 # Dependency that provides a database session

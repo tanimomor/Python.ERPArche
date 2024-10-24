@@ -11,8 +11,8 @@ app = FastAPI()
 Base.metadata.create_all(bind=engine)
 
 # Include routers
-app.include_router(product.router)
-app.include_router(leave_allowance.router)
+app.include_router(product.router, prefix='/products', tags=['Products'])
+app.include_router(leave_allowance.router, prefix='/leave_allowance', tags=['Leave Allowance'])
 
 
 logger.add("app_logs.log", rotation="1 MB")
