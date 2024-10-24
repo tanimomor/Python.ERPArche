@@ -3,23 +3,32 @@ import sys
 
 # Define the base paths
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-APP_DIRS = ['repositories', 'routers', 'schemas']
+APP_DIRS = {
+    'repositories': 'repository.py',
+    'routers': 'router.py',
+    'schemas': 'schema.py'
+}
 
 
 def create_myapp_dirs(app_name):
-    for app_dir in APP_DIRS:
+    for app_dir, file_name in APP_DIRS.items():
         # Define the directory and file path
         dir_path = os.path.join(BASE_DIR, 'app', app_dir, app_name)
-        file_path = os.path.join(dir_path, f'{app_name}.py')
+        file_path = os.path.join(dir_path, file_name)
 
         # Create the directory if it doesn't exist
         os.makedirs(dir_path, exist_ok=True)
 
-        # Create the file inside the directory
-        with open(file_path, 'w') as f:
-            f.write(f'# {app_name} module in {app_dir}\n')
+        # Create the __init__.py file to make it a Python package
+        init_file_path = os.path.join(dir_path, '__init__.py')
+        with open(init_file_path, 'w') as f:
+            f.write(f'# {app_name} package in {app_dir}\n')
 
-    print(f"Directories and files for '{app_name}' created successfully.")
+        # Create the main file (repository.py, router.py, schema.py)
+        with open(file_path, 'w') as f:
+            f.write(f'# {file_name} for {app_name} module in {app_dir}\n')
+
+    print(f"Packages and files for '{app_name}' created successfully.")
 
 
 if __name__ == "__main__":
