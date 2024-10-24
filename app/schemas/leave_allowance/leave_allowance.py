@@ -75,3 +75,20 @@ class LeaveAllowanceSchema(BaseModel):
         from_attributes = True  # For Pydantic v2, allows ORM support
 
 
+# class LeaveAllowanceSchemaUpdate(BaseModel):
+#     leave_type_name: int  # Include leave_type name
+#     allowance: str
+#     who: Optional[str] = None  # Optional field for who can use this leave
+#     id: int  # ID of the leave allowance
+#
+#     class Config:
+#         from_attributes = True  # For Pydantic v2, allows ORM support
+
+
+class LeaveAllowanceUpdate(BaseModel):
+    leave_type_id: Optional[int] = None  # Optional leave type ID update
+    allowance: Optional[str] = None      # Optional allowance update
+    who: Optional[str] = None            # Optional 'who' update
+
+    class Config:
+        orm_mode = True
