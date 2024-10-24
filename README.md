@@ -42,3 +42,12 @@ To start the FastAPI server, run the following command:
 
 ```bash
 uvicorn main:app --reload
+```
+
+### Step 7: Create App Directory Structure
+
+You can create a new directory structure inside repositories, routers, and schemas by running:
+
+```bash
+python create_app.py myapp
+```
