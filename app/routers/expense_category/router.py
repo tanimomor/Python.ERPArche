@@ -19,14 +19,14 @@ expense_category_router = APIRouter(
 @expense_category_router.get('/', response_model=List[ExpenseCategoryResponse])
 async def get_expense_categories(db: session = Depends(get_db)):
     repository = ExpenseCategoryRepository(db)
-    categories = await repository.get_categories()
+    categories = await repository.fetch_all_categories()
     return [ExpenseCategoryResponse.model_validate(category) for category in categories]
 
 @expense_category_router.get('/{expense_category_id}', response_model=ExpenseCategoryResponse)
 async def get_expense_category(expense_category_id: int, db: session = Depends(get_db)):
       # Use scalars to extract the first row
     repository = ExpenseCategoryRepository(db)
-    expense_category = await  repository.get(expense_category_id)
+    expense_category = await  repository.fetch_by_id(expense_category_id)
     if expense_category is None:
         raise HTTPException(status_code=404, detail="Expense category not found")
     return expense_category
@@ -34,7 +34,7 @@ async def get_expense_category(expense_category_id: int, db: session = Depends(g
 @expense_category_router.post('/', response_model=ExpenseCategoryCreate, status_code=status.HTTP_201_CREATED)
 async def create_expense_category(expense_category: ExpenseCategoryCreate, db: session = Depends(get_db)):
     repository = ExpenseCategoryRepository(db)
-    db_expense_category = await repository.create(expense_category)
+    db_expense_category = await repository.add_expense_category(expense_category)
     if db_expense_category is None:
         raise HTTPException(status_code=400, detail="Code already exists!")
     return db_expense_category
@@ -45,7 +45,7 @@ async def create_expense_category(expense_category: ExpenseCategoryCreate, db: s
 async def update_expense_category(expense_category_id: int, expense_category: ExpenseCategoryCreate,
                                   db: session = Depends(get_db)):
     repository = ExpenseCategoryRepository(db)
-    updated_expense_category = await repository.update(expense_category_id, expense_category)
+    updated_expense_category = await repository.update_expense_category(expense_category_id, expense_category)
 
     if updated_expense_category is None:
         raise HTTPException(status_code=404, detail="Expense category not found")
@@ -56,7 +56,7 @@ async def update_expense_category(expense_category_id: int, expense_category: Ex
 @expense_category_router.delete("/{id}", response_model=ExpenseCategoryResponse, status_code=status.HTTP_200_OK)
 async def delete_expense_category(id: int, db: session = Depends(get_db)):
     repository = ExpenseCategoryRepository(db)
-    deleted_expense_category = await repository.delete(id)
+    deleted_expense_category = await repository.delete_expense_category(id)
     if not deleted_expense_category:
         raise HTTPException(status_code=404, detail="Expense category not found")
     return deleted_expense_category
