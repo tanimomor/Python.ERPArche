@@ -4,9 +4,28 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-
 from app.database.database import Base
-from app.models.customers.customers import *
+
+# MODELS
+
+from app.models.customers.customers import Customer
+from app.models.employees.employees import Employee
+from app.models.expense_categories.expense_categories import ExpenseCategory
+from app.models.financial_years.financial_years import FinancialYear
+from app.models.leave_types.leave_types import LeaveType
+from app.models.leave_allowances.leave_allowances import LeaveAllowance
+from app.models.leave_years.leave_years import LeaveYear
+from app.models.my_leaves.my_leaves import MyLeave
+from app.models.products.products import Product
+from app.models.public_holidays.public_holidays import PublicHoliday
+from app.models.sales.sales import Sale
+from app.models.sales.sales_detail import SaleDetail
+from app.models.sales_orders.sales_orders import SalesOrder
+from app.models.vouchers.vouchers import Voucher
+from app.models.vouchers.vouchers import VoucherDetail
+from app.models.warehouses.warehouses import Warehouse
+# MODELS END
+
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

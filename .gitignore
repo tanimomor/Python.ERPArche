@@ -9,4 +9,3 @@ venv/
 # IDE files
 .idea/
 .vscode/
-alembic/
