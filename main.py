@@ -1,20 +1,18 @@
 from fastapi import FastAPI
 from app.database.database import engine, Base
 from loguru import logger
-
-from app.routers import expense_category
-from app.routers.expense_category import router
 from app.routers.expense_category.router import expense_category_router
-from app.routers.products import product
 
 app = FastAPI()
 
-# Create the database tables
-Base.metadata.create_all(bind=engine)
-
 # Include routers
 app.include_router(expense_category_router)
-app.include_router(product.router)
+
+# Async table creation
+async def init_db():
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
 
 logger.add("app_logs.log", rotation="1 MB")
 

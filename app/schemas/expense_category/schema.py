@@ -1,16 +1,16 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional
 
 class ExpenseCategoryBase(BaseModel):
-    category: str = Field(..., min_length=1, max_length=100)  # Required category with length constraints
-    code: str = Field(..., min_length=1, max_length=20)      # Required code with length constraints
-    type: str = Field(..., min_length=1, max_length=50)      # Required type with length constraints
-    icon: Optional[str] = Field(None, max_length=50)          # Optional icon with a max length constraint
-    is_active: Optional[bool] = Field(True)                    # Boolean flag for active status
+    category: str = Field(..., min_length=1, max_length=100)
+    code: str = Field(..., min_length=1, max_length=20)
+    type: str = Field(..., min_length=1, max_length=50)
+    icon: Optional[str] = Field(None, max_length=50)
+    is_active: Optional[bool] = Field(True)
 
-    class Config:
-        orm_mode = True  # This allows Pydantic to work with SQLAlchemy models
-        json_schema_extra = {
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
             "example": {
                 "category": "Food",
                 "code": "FOOD01",
@@ -19,9 +19,17 @@ class ExpenseCategoryBase(BaseModel):
                 "is_active": True
             }
         }
+    )
 
 class ExpenseCategoryCreate(ExpenseCategoryBase):
     pass
 
-class ExpenseCategoryResponse(ExpenseCategoryBase):
-    pass
+class ExpenseCategoryResponse(BaseModel):
+    id: int
+    category: str
+    code: str
+    type: str
+    icon: Optional[str] = None
+    is_active: Optional[bool] = True
+
+    model_config = ConfigDict(from_attributes=True)
