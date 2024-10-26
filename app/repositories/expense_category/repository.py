@@ -53,7 +53,7 @@ class ExpenseCategoryRepository:
             return None
 
         if existing_expense_category.code != expense_category_request.code:
-            if self._get_by_code(expense_category_request.code):
+            if await self._get_by_code(expense_category_request.code):
                 raise HTTPException(status_code=400, detail="Code already exists!")
 
         # Update the existing expense category with the new values

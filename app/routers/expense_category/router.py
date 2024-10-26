@@ -16,14 +16,7 @@ expense_category_router = APIRouter(
     tags=['Expense Category']
 )
 
-tags_metadata = [
-    {"name": "Get"},
-    {"name": "Post"},
-    {"name": "Put"},
-    {"name": "Delete"}
-]
-
-@expense_category_router.get('/', response_model=List[ExpenseCategoryResponse], tags=["Get"])
+@expense_category_router.get('/', response_model=List[ExpenseCategoryResponse])
 async def get_expense_categories(
         db: session = Depends(get_db),
         category: Optional[str] = Query(None, min_length=1, max_length=100),
@@ -35,7 +28,7 @@ async def get_expense_categories(
     return [ExpenseCategoryResponse.model_validate(category) for category in categories]
 
 
-@expense_category_router.get('/{expense_category_id}', response_model=ExpenseCategoryResponse, tags=["Get"])
+@expense_category_router.get('/{expense_category_id}', response_model=ExpenseCategoryResponse)
 async def get_expense_category(expense_category_id: int, db: session = Depends(get_db)):
     # Use scalars to extract the first row
     repository = ExpenseCategoryRepository(db)
@@ -45,7 +38,7 @@ async def get_expense_category(expense_category_id: int, db: session = Depends(g
     return expense_category
 
 
-@expense_category_router.get('/by-code/{code}', response_model=ExpenseCategoryResponse, tags=["Get"])
+@expense_category_router.get('/by-code/{code}', response_model=ExpenseCategoryResponse)
 async def get_expense_category_by_code(code: str, db: session = Depends(get_db)):
     repository = ExpenseCategoryRepository(db)
     category = await repository.fetch_category_by_code(code)
