@@ -32,8 +32,6 @@ Edit the .env file to ensure your database credentials and settings are correct.
 
 ```bash
 alembic upgrade head
-alembic revision --autogenerate -m "Your migration message"
-alembic current
 ```
 
 ### Step 5: Running the FastAPI Server
@@ -50,4 +48,22 @@ You can create a new directory structure inside repositories, routers, and schem
 
 ```bash
 python create_app.py myapp
+```
+
+### Additional: Drop And Then Recreate All Table
+
+You can create a new directory structure inside repositories, routers, and schemas by running:
+
+```bash
+alembic downgrade -1
+```
+Inside sql commandline:
+```bash
+DROP TYPE IF EXISTS vouchertype;
+DROP TYPE salesorderstatus;
+```
+To create tables again: (A recommendation will be drop files from alembics/versions/ and then run this)
+```bash
+alembic revision --autogenerate -m "Your migration message"
+alembic upgrade head
 ```

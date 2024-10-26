@@ -1,7 +1,7 @@
 import os
 import sys
 
-# Define the base paths
+# Define the base paths and file names
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 APP_DIRS = {
     'repositories': 'repository.py',
