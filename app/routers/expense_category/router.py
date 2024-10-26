@@ -47,7 +47,7 @@ async def get_expense_category_by_code(code: str, db: session = Depends(get_db))
     return ExpenseCategoryResponse.model_validate(category)
 
 
-@expense_category_router.post('/', response_model=ExpenseCategoryCreate, status_code=status.HTTP_201_CREATED)
+@expense_category_router.post('/', response_model=ExpenseCategoryResponse, status_code=status.HTTP_201_CREATED)
 async def create_expense_category(expense_category: ExpenseCategoryCreate, db: session = Depends(get_db)):
     repository = ExpenseCategoryRepository(db)
     db_expense_category = await repository.add_expense_category(expense_category)
