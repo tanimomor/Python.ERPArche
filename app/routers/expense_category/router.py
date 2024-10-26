@@ -1,7 +1,7 @@
 import time
-from typing import List
+from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import session
 from starlette import status
@@ -16,20 +16,43 @@ expense_category_router = APIRouter(
     tags=['Expense Category']
 )
 
-@expense_category_router.get('/', response_model=List[ExpenseCategoryResponse])
-async def get_expense_categories(db: session = Depends(get_db)):
+tags_metadata = [
+    {"name": "Get"},
+    {"name": "Post"},
+    {"name": "Put"},
+    {"name": "Delete"}
+]
+
+@expense_category_router.get('/', response_model=List[ExpenseCategoryResponse], tags=["Get"])
+async def get_expense_categories(
+        db: session = Depends(get_db),
+        category: Optional[str] = Query(None, min_length=1, max_length=100),
+        type: Optional[str] = Query(None, min_length=1, max_length=50),
+        is_active: Optional[bool] = Query(None)
+):
     repository = ExpenseCategoryRepository(db)
-    categories = await repository.fetch_all_categories()
+    categories = await repository.fetch_all_categories(category=category, type=type, is_active=is_active)
     return [ExpenseCategoryResponse.model_validate(category) for category in categories]
 
-@expense_category_router.get('/{expense_category_id}', response_model=ExpenseCategoryResponse)
+
+@expense_category_router.get('/{expense_category_id}', response_model=ExpenseCategoryResponse, tags=["Get"])
 async def get_expense_category(expense_category_id: int, db: session = Depends(get_db)):
-      # Use scalars to extract the first row
+    # Use scalars to extract the first row
     repository = ExpenseCategoryRepository(db)
     expense_category = await  repository.fetch_by_id(expense_category_id)
     if expense_category is None:
         raise HTTPException(status_code=404, detail="Expense category not found")
     return expense_category
+
+
+@expense_category_router.get('/by-code/{code}', response_model=ExpenseCategoryResponse, tags=["Get"])
+async def get_expense_category_by_code(code: str, db: session = Depends(get_db)):
+    repository = ExpenseCategoryRepository(db)
+    category = await repository.fetch_category_by_code(code)
+    if not category:
+        raise HTTPException(status_code=404, detail="Expense category not found")
+    return ExpenseCategoryResponse.model_validate(category)
+
 
 @expense_category_router.post('/', response_model=ExpenseCategoryCreate, status_code=status.HTTP_201_CREATED)
 async def create_expense_category(expense_category: ExpenseCategoryCreate, db: session = Depends(get_db)):

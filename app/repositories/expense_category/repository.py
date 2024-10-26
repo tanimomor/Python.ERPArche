@@ -1,3 +1,5 @@
+from typing import Optional
+
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,12 +12,30 @@ class ExpenseCategoryRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def fetch_all_categories(self):
-        result = await self.db.execute(select(ExpenseCategory))
+    async def fetch_all_categories(
+            self,
+            category: Optional[str] = None,
+            type: Optional[str] = None,
+            is_active: Optional[bool] = None
+    ):
+        query = select(ExpenseCategory)
+
+        if category:
+            query = query.where(ExpenseCategory.category.ilike(f"%{category}%"))
+        if type:
+            query = query.where(ExpenseCategory.type.ilike(f"%{type}%"))
+        if is_active is not None:
+            query = query.where(ExpenseCategory.is_active == is_active)
+
+        result = await self.db.execute(query)
         return result.scalars().all()
 
     async def fetch_by_id(self, expense_category_id: int):
         return await self._get_by_id(expense_category_id)
+
+    async def fetch_category_by_code(self, code: str) -> ExpenseCategory:
+        result = await self.db.execute(select(ExpenseCategory).where(ExpenseCategory.code == code))
+        return result.scalars().first()
 
     async def add_expense_category(self, expense_category_request: ExpenseCategoryCreate):
         existing_expense_category = await self._get_by_code(expense_category_request.code)
