@@ -25,15 +25,14 @@ class SalesOrderDetailBase(BaseModel):
     unit_price: float = Field(..., gt=0, description="Price per unit of the product, must be greater than zero")
     item_discount: Optional[float] = Field(0, ge=0, description="Optional discount for the item, must be zero or greater")
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 class SalesOrderDetailCreate(SalesOrderDetailBase):
     pass
 
 class SalesOrderDetailResponse(SalesOrderDetailBase):
-    id: int = Field(..., description="Unique identifier for the sales order detail")
     sales_order_id: int = Field(..., description="ID of the associated sales order")
+    id: int = Field(..., description="Unique identifier for the sales order detail")
     subtotal: float = Field(..., gt=0, description="Total price of the order line, must be greater than zero")
     product: ProductBase
 
@@ -49,6 +48,8 @@ class SalesOrderCreate(BaseModel):
     description: str = None
     details: List[SalesOrderDetailCreate]
 
+    model_config = ConfigDict(from_attributes=True)
+
 class SalesOrderUpdate(BaseModel):
     sales_order_status: SalesOrderStatus
     description: str = None
@@ -63,6 +64,5 @@ class SalesOrderResponse(BaseModel):
     sales_order_status: SalesOrderStatus
     sales_order_details: List[SalesOrderDetailResponse]
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
