@@ -2,6 +2,8 @@ from fastapi import FastAPI
 from app.database.async_database import engine, Base
 from loguru import logger
 from app.routers.expense_category.router import expense_category_router
+from app.routers.leave_allowance import routers as leave_allowance_routers
+# import routers as leave_allowance_routers
 
 app = FastAPI()
 
@@ -13,6 +15,7 @@ async def init_db():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
+app.include_router(leave_allowance_routers.router)
 
 logger.add("app_logs.log", rotation="1 MB")
 
