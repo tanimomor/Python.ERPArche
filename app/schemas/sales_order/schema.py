@@ -1,0 +1,68 @@
+from decimal import Decimal
+
+from pydantic import BaseModel, Field, ConfigDict
+from datetime import datetime
+from typing import List, Optional
+
+from app.models.sales_orders.sales_orders import SalesOrderStatus
+
+class ProductBase(BaseModel):
+    id: int = Field(..., description="Unique identifier for the product")
+    name: str = Field(..., description="The name of the product")
+    code: str = Field(..., description="The unique product code")
+    purchase_price: Decimal = Field(..., description="The purchase price of the product")
+    sale_price: Decimal = Field(..., description="The sale price of the product")
+
+    # model_config = ConfigDict(from_attributes=True)
+    class Config:
+        orm_mode = True
+
+########### START: Sale Order Detail Schema ###########
+
+class SalesOrderDetailBase(BaseModel):
+    product_id: int = Field(..., description="ID of the associated product")
+    quantity: float = Field(..., gt=0, description="Quantity of the product, must be greater than zero")
+    unit_price: float = Field(..., gt=0, description="Price per unit of the product, must be greater than zero")
+    item_discount: Optional[float] = Field(0, ge=0, description="Optional discount for the item, must be zero or greater")
+
+    class Config:
+        orm_mode = True
+
+class SalesOrderDetailCreate(SalesOrderDetailBase):
+    pass
+
+class SalesOrderDetailResponse(SalesOrderDetailBase):
+    id: int = Field(..., description="Unique identifier for the sales order detail")
+    sales_order_id: int = Field(..., description="ID of the associated sales order")
+    subtotal: float = Field(..., gt=0, description="Total price of the order line, must be greater than zero")
+    product: ProductBase
+
+    class Config:
+        orm_mode = True
+
+########### ENDS: Sale Order Detail Schema ###########
+
+class SalesOrderCreate(BaseModel):
+    sales_order_number: str
+    reference_number: str = None
+    customer_id: int
+    description: str = None
+    details: List[SalesOrderDetailCreate]
+
+class SalesOrderUpdate(BaseModel):
+    sales_order_status: SalesOrderStatus
+    description: str = None
+
+class SalesOrderResponse(BaseModel):
+    id: int
+    sales_order_number: str
+    reference_number: Optional[str]
+    date: datetime
+    customer_id: int
+    description: Optional[str]
+    sales_order_status: SalesOrderStatus
+    sales_order_details: List[SalesOrderDetailResponse]
+
+    class Config:
+        orm_mode = True
+
