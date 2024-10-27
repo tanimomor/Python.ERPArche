@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Enum as SqlEnum
 from sqlalchemy.orm import relationship# Adjust import based on your actual location
 from enum import Enum
-from app.database.database import Base
+from app.database.async_database import Base
 
 class SalesOrderStatus(Enum):
     PENDING = "Pending"
