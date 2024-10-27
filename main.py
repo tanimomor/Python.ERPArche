@@ -2,6 +2,8 @@ from fastapi import FastAPI
 from app.database.database import engine, Base
 from loguru import logger
 from app.routers.products import product
+from app.routers.leave_allowance import routers as leave_allowance_routers
+# import routers as leave_allowance_routers
 
 app = FastAPI()
 
@@ -9,7 +11,8 @@ app = FastAPI()
 Base.metadata.create_all(bind=engine)
 
 # Include routers
-app.include_router(product.router)
+app.include_router(product.router, prefix='/products', tags=['Products'])
+app.include_router(leave_allowance_routers.router)
 
 logger.add("app_logs.log", rotation="1 MB")
 
