@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, String, Boolean
-from app.database.database import Base
+from app.database.async_database import Base
 
 class ExpenseCategory(Base):
     __tablename__ = 'expense_categories'

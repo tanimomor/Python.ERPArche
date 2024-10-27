@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.database.database import engine, Base
+from app.database.async_database import engine, Base
 from loguru import logger
 from app.routers.expense_category.router import expense_category_router
 

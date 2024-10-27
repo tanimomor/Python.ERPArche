@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, ForeignKey
 from sqlalchemy.orm import relationship
-from app.database.database import Base
+from app.database.async_database import Base
 
 class LeaveAllowance(Base):
     __tablename__ = 'leave_allowances'

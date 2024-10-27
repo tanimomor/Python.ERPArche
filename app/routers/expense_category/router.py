@@ -8,7 +8,7 @@ from starlette import status
 
 from app.models.expense_categories.expense_categories import ExpenseCategory
 from app.schemas.expense_category.schema import ExpenseCategoryCreate, ExpenseCategoryResponse
-from app.database.database import get_db
+from app.database.async_database import get_db
 from app.repositories.expense_category.repository import ExpenseCategoryRepository
 
 expense_category_router = APIRouter(
