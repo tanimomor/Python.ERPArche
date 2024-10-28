@@ -86,59 +86,6 @@ class SalesOrderRepository:
         sales_order.details = sales_order_details
         return sales_order
 
-    def update_sales_order(self, order_id: int, order: SalesOrderCreate):
-        # Check if the sales order exists
-        sales_order = self.db.query(SalesOrder).filter_by(id=order_id).first()
-        if not sales_order:
-            raise HTTPException(status_code=404, detail=f"Sales order with ID {order_id} not found.")
-
-        # Update main SalesOrder record details
-        sales_order.sales_order_number = order.sales_order_number
-        sales_order.reference_number = order.reference_number
-        sales_order.date = order.date or sales_order.date  # Preserve existing date if not provided
-        sales_order.customer_id = order.customer_id
-        sales_order.description = order.description
-        sales_order.sales_order_status = order.sales_order_status or sales_order.sales_order_status  # Preserve status if not provided
-
-        # Clear existing SalesOrderDetails
-        existing_detail_ids = {detail.product_id for detail in sales_order.sales_order_details}
-        sales_order.sales_order_details.clear()
-
-        product_ids = set()
-
-        # Create related SalesOrderDetails and calculate subtotal
-        for detail in order.details:
-            # Check if product exists
-            product = self.db.query(Product).filter_by(id=detail.product_id).first()
-
-            if detail.product_id in product_ids:
-                raise HTTPException(status_code=400,
-                                    detail=f"Duplicate product ID {detail.product_id} detected in order details.")
-
-            if not product:
-                raise HTTPException(status_code=404, detail=f"Product with ID {detail.product_id} not found.")
-
-            subtotal = (detail.quantity * detail.unit_price) - detail.item_discount
-            if subtotal < 0:
-                raise HTTPException(status_code=400,
-                                    detail=f"Discount exceeds total price for product ID {detail.product_id}. Subtotal cannot be negative.")
-
-            sales_order_detail = SalesOrderDetail(
-                sales_order_id=sales_order.id,  # Now you have the ID
-                product_id=detail.product_id,
-                quantity=detail.quantity,
-                unit_price=detail.unit_price,
-                subtotal=subtotal,
-                item_discount=detail.item_discount
-            )
-            self.db.add(sales_order_detail)
-            sales_order.details.append(sales_order_detail)
-
-        # Commit all changes together
-        self.db.commit()
-        return sales_order
-
-
     def get_sales_order(self, order_id: int):
         # Fetch single SalesOrder with related details
         return (
