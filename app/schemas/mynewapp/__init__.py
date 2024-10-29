@@ -1,0 +1,1 @@
+# mynewapp package in schemas

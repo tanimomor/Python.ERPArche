@@ -9,3 +9,5 @@ venv/
 # IDE files
 .idea/
 .vscode/
+.env
+app/database/database.py

@@ -2,7 +2,7 @@ from sqlalchemy import Column, Integer, DateTime, Float, ForeignKey
 from sqlalchemy.orm import relationship
 
 from app.models.leave_types.leave_types import LeaveType
-from app.database.database import Base
+from app.database.async_database import Base
 
 class MyLeave(Base):
     __tablename__ = 'my_leaves'

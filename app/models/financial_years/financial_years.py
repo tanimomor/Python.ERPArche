@@ -1,5 +1,7 @@
 from sqlalchemy import Column, Integer, DateTime
+
 from app.database.database import Base
+
 
 class FinancialYear(Base):
     __tablename__ = 'financial_years'
