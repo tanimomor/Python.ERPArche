@@ -37,7 +37,8 @@ def create_expense(db: Session, expense: ExpenseCreate, file_path: str):
 #     return db.query(Expense).offset(skip).limit(limit).all()
 
 def get_expenses(db: Session, expense_id: Optional[int] = None, skip: int = 0, limit: int = 10):
-    query = db.query(Expense.expense_date, Expense.category, Expense.amount)
+    print(Expense.id)
+    query = db.query(Expense.id, Expense.expense_date, Expense.category, Expense.amount)
     if expense_id is not None:
         query = query.filter(Expense.id == expense_id)
     return query.offset(skip).limit(limit).all()

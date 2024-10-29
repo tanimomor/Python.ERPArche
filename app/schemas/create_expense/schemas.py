@@ -22,6 +22,7 @@ class ExpenseCreate(ExpenseBase):
 
 
 class ExpenseOut(BaseModel):
+    id: int
     expense_date: date
     category: str
     amount: float
