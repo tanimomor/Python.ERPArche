@@ -6,6 +6,7 @@ from app.routers.leave_years import routers as leave_years_routers
 from app.routers.financial_years import routers as financial_years_routers
 from app.routers.public_holidays import routers as public_holidays_routers
 from app.routers.sales_order.router import sales_order_router, sales_order_utilities
+from app.routers.update_sales_order import router as update_sales_order
 
 app = FastAPI()
 
@@ -20,6 +21,7 @@ app.include_router(public_holidays_routers.router)
 
 app.include_router(sales_order_utilities)
 app.include_router(sales_order_router)
+app.include_router(update_sales_order.router)
 
 logger.add("app_logs.log", rotation="1 MB")
 
