@@ -1,5 +1,7 @@
 from sqlalchemy import Column, Integer, String, DateTime
-from app.database.async_database import Base
+
+from app.database.database import Base
+
 
 class PublicHoliday(Base):
     __tablename__ = 'public_holidays'
