@@ -1,7 +1,9 @@
 from fastapi import FastAPI
 from app.database.database import engine, Base
 from loguru import logger
-# from app.routers.products import product
+
+from app.database.database import engine, Base
+from app.routers.expense_category.router import expense_category_router
 from app.routers.leave_allowance import routers as leave_allowance_routers
 from app.routers.create_expense.routers import router as create_expense_router
 # import routers as leave_allowance_routers
@@ -16,6 +18,7 @@ app = FastAPI()
 Base.metadata.create_all(bind=engine)
 
 # Include routers
+app.include_router(expense_category_router)
 # app.include_router(product.router, prefix='/products', tags=['Products'])
 app.include_router(leave_allowance_routers.router)
 app.include_router(leave_years_routers.router)
