@@ -19,11 +19,16 @@ def create_myapp_dirs(app_name):
         # Create the directory if it doesn't exist
         os.makedirs(dir_path, exist_ok=True)
 
-        # Create the file inside the directory
-        with open(file_path, 'w') as f:
-            f.write(f'# {app_name} module in {app_dir}\n')
+        # Create the __init__.py file to make it a Python package
+        init_file_path = os.path.join(dir_path, '__init__.py')
+        with open(init_file_path, 'w') as f:
+            f.write(f'# {app_name} package in {app_dir}\n')
 
-    print(f"Directories and files for '{app_name}' created successfully.")
+        # Create the main file (repository.py, router.py, schema.py)
+        with open(file_path, 'w') as f:
+            f.write(f'# {file_name} for {app_name} module in {app_dir}\n')
+
+    print(f"Packages and files for '{app_name}' created successfully.")
 
 
 if __name__ == "__main__":

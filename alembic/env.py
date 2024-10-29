@@ -7,7 +7,7 @@ import os
 from dotenv import load_dotenv
 
 from alembic import context
-from app.database.database import Base
+from app.database.async_database import Base
 
 # MODELS
 
