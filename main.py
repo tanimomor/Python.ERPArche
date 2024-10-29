@@ -1,9 +1,9 @@
 from fastapi import FastAPI
-from app.database.async_database import engine, Base
 from loguru import logger
+
+from app.database.database import engine, Base
 from app.routers.expense_category.router import expense_category_router
 from app.routers.leave_allowance import routers as leave_allowance_routers
-# import routers as leave_allowance_routers
 
 app = FastAPI()
 
