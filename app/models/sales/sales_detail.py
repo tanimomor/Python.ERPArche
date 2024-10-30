@@ -1,6 +1,8 @@
 from sqlalchemy import Column, Integer, Float, Numeric, ForeignKey
 from sqlalchemy.orm import relationship
-from app.database.async_database import Base
+
+from app.database.database import Base
+
 
 class SaleDetail(Base):
     __tablename__ = 'sale_details'

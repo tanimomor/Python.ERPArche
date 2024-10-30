@@ -13,6 +13,7 @@ class Product(Base):
     purchase_price = Column(Numeric(10, 2))  # Purchase price with precision for decimal values
     sale_price = Column(Numeric(10, 2))  # Sale price with precision for decimal values
     sales_order_details = relationship("SalesOrderDetail", back_populates="product")
+    sales_quotation_details = relationship("SalesQuotationDetail", back_populates="product")  # Add this line
 
     def __repr__(self):
         return f"<Product(id={self.id}, name='{self.name}', code='{self.code}')>"
