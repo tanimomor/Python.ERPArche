@@ -29,7 +29,7 @@ class SalesOrderRepository:
             date=datetime.now(),
             customer_id=order.customer_id,
             description=order.description,
-            sales_order_status="PENDING"
+            sales_order_status="COMPLETED"
         )
         self.db.add(sales_order)
         self.db.flush()  # This will assign an ID to sales_order
