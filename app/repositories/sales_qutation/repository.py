@@ -198,3 +198,42 @@ class SalesQuotationRepository:
         for detail in existing_details:
             if detail.id not in new_detail_ids:
                 self.db.delete(detail)
+
+    def delete_sales_quotation(self, quotation_id: int) -> SalesQuotationResponse:
+        # Fetch the sales quotation
+        db_quotation = self.db.query(SalesQuotation).filter(SalesQuotation.id == quotation_id).first()
+        if not db_quotation:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sales quotation not found")
+
+        # Fetch associated details
+        quotation_details = self.db.query(SalesQuotationDetail).filter(
+            SalesQuotationDetail.sales_quotation_id == quotation_id).all()
+
+        # Prepare response data before deletion
+        response_data = SalesQuotationResponse(
+            id=db_quotation.id,
+            sales_quotation_number=db_quotation.sales_quotation_number,
+            reference_number=db_quotation.reference_number,
+            customer_id=db_quotation.customer_id,
+            description=db_quotation.description,
+            date=db_quotation.date,
+            sales_quotation_status=db_quotation.sales_quotation_status.value,
+            sales_quotation_details=[
+                SalesQuotationDetailResponse(
+                    id=detail.id,
+                    product_id=detail.product_id,
+                    quantity=detail.quantity,
+                    unit_price=detail.unit_price,
+                    sub_total=detail.sub_total,
+                    item_discount=detail.item_discount
+                ) for detail in quotation_details
+            ]
+        )
+
+        # Delete associated details and the quotation itself
+        self.db.query(SalesQuotationDetail).filter(SalesQuotationDetail.sales_quotation_id == quotation_id).delete(
+            synchronize_session=False)
+        self.db.delete(db_quotation)
+        self.db.commit()
+
+        return response_data
