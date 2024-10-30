@@ -1,6 +1,8 @@
 from datetime import datetime
+from typing import List, Optional
 
 from fastapi import HTTPException
+from sqlalchemy import desc, asc
 from sqlalchemy.orm import Session
 
 from app.models.customers.customers import Customer
@@ -102,6 +104,59 @@ class SalesOrderRepository:
 
         sales_order.details = self.db.query(SalesOrderDetail).filter_by(sales_order_id=sales_order.id).all()
         return sales_order
+
+    def list_sales_orders(
+            self,
+            page: int = 1,
+            limit: int = 10,
+            search: Optional[str] = None,
+            order_status: Optional[str] = None,
+            date_from: Optional[datetime] = None,
+            date_to: Optional[datetime] = None,
+            customer_id: Optional[int] = None,
+            sort_by: Optional[str] = "date",
+            order: Optional[str] = "asc"
+    ) -> List[SalesOrder]:
+        # Start with the base query
+        query = self.db.query(SalesOrder)
+
+        # Join with Customer if searching by customer name
+        if search:
+            query = query.join(Customer).filter(
+                (Customer.name.ilike(f"%{search}%")) |
+                (SalesOrder.sales_order_number.ilike(f"%{search}%"))
+            )
+
+        # Apply filters
+        if customer_id:
+            query = query.filter(SalesOrder.customer_id == customer_id)
+        if order_status:
+            query = query.filter(SalesOrder.sales_order_status == order_status)
+        if date_from and date_to:
+            query = query.filter(SalesOrder.date.between(date_from, date_to))
+        elif date_from:
+            query = query.filter(SalesOrder.date >= date_from)
+        elif date_to:
+            query = query.filter(SalesOrder.date <= date_to)
+
+        # Sorting based on provided sort_by and order parameters
+        sort_column = {
+            "date": SalesOrder.date,
+            "status": SalesOrder.sales_order_status,
+            "customer": Customer.name,
+            "total_amount": SalesOrder.total_amount
+        }.get(sort_by, SalesOrder.date)  # Default to "date" if sort_by is invalid
+
+        sort_order = desc(sort_column) if order == "desc" else asc(sort_column)
+        query = query.order_by(sort_order)
+
+        # Pagination
+        total_orders = query.count()
+        sales_orders = query.offset((page - 1) * limit).limit(limit).all()
+
+        return sales_orders
+
+
 
     def get_sales_order(self, order_id: int):
         # Fetch single SalesOrder with related details

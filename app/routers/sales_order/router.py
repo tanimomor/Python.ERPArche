@@ -64,48 +64,25 @@ def list_sales_orders(
         order_status: Optional[SalesOrderStatus] = Query(None),
         date_from: Optional[datetime] = None,
         date_to: Optional[datetime] = None,
+        customer_id: Optional[int] = Query(None, description="Filter by customer ID"),
         sort_by: Optional[str] = Query("date", description="Sort by 'date', 'status', 'customer', or 'total_amount'"),
         order: Optional[str] = Query("asc", description="Order 'asc' or 'desc'"),
         db: Session = Depends(get_db)
 ):
     # Build the base query
-    query = db.query(SalesOrder)
-
-    # Join customer for search by customer name
-    if search:
-        query = query.join(Customer).filter(
-            (Customer.name.ilike(f"%{search}%")) |
-            (SalesOrder.sales_order_number.ilike(f"%{search}%"))
-        )
-
-    # Apply filters
-    if order_status:
-        query = query.filter(SalesOrder.sales_order_status == order_status)
-    if date_from and date_to:
-        query = query.filter(SalesOrder.date.between(date_from, date_to))
-    elif date_from:
-        query = query.filter(SalesOrder.date >= date_from)
-    elif date_to:
-        query = query.filter(SalesOrder.date <= date_to)
-
-    # Sorting
-    if sort_by == "date":
-        query = query.order_by(SalesOrder.date.desc() if order == "desc" else SalesOrder.date.asc())
-    elif sort_by == "status":
-        query = query.order_by(
-            SalesOrder.sales_order_status.desc() if order == "desc" else SalesOrder.sales_order_status.asc())
-    elif sort_by == "customer":
-        query = query.join(Customer).order_by(Customer.name.desc() if order == "desc" else Customer.name.asc())
-    elif sort_by == "total_amount":
-        # Assuming there's a calculated column for total_amount
-        query = query.order_by(SalesOrder.total_amount.desc() if order == "desc" else SalesOrder.total_amount.asc())
-
-    # Pagination
-    total_orders = query.count()
-    sales_orders = query.offset((page - 1) * limit).limit(limit).all()
-
-    # Convert to response model
-    sales_order_responses = [
+    sales_order_repository = SalesOrderRepository(db)
+    sales_orders = sales_order_repository.list_sales_orders(
+        page=page,
+        limit=limit,
+        search=search,
+        order_status=order_status,
+        date_from=date_from,
+        date_to=date_to,
+        customer_id=customer_id,
+        sort_by=sort_by,
+        order=order
+    )
+    return [
         SalesOrderResponse(
             id=order.id,
             sales_order_number=order.sales_order_number,
@@ -113,13 +90,12 @@ def list_sales_orders(
             date=order.date,
             customer_id=order.customer_id,
             description=order.description,
+            total_amount=order.total_amount,
             sales_order_status=order.sales_order_status,
             sales_order_details=order.sales_order_details
         )
         for order in sales_orders
     ]
-
-    return sales_order_responses
 
 @sales_order_router.get("/{order_id}", response_model=SalesOrderResponse, status_code=200)
 async def get_sales_order_by_id(order_id: int, db: Session = Depends(get_db)):
