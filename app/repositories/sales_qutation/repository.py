@@ -76,8 +76,15 @@ class SalesQuotationRepository:
 
     def add_details(self, sales_quotation_id: int, details: list):
         invalid_product_ids = []
-
+        seen_product_ids = set()
         for detail in details:
+            if detail.product_id in seen_product_ids:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Duplicate product ID {detail.product_id} found in the request."
+                )
+            seen_product_ids.add(detail.product_id)
+
             product = self.db.query(Product).filter(Product.id == detail.product_id).first()
             if not product:
                 invalid_product_ids.append(detail.product_id)
@@ -170,10 +177,18 @@ class SalesQuotationRepository:
             SalesQuotationDetail.sales_quotation_id == quotation_id).all()
         existing_detail_ids = {detail.id for detail in existing_details}
         new_detail_ids = set()
+        seen_product_ids = set()
 
         # Process each detail item
         for detail in details:
             sub_total = (detail.quantity * detail.unit_price) - detail.item_discount
+            if detail.product_id in seen_product_ids:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Duplicate product ID {detail.product_id} found in the request."
+                )
+            seen_product_ids.add(detail.product_id)
+
             if hasattr(detail, 'id') and detail.id in existing_detail_ids:
                 # Update existing detail
                 db_detail = self.db.query(SalesQuotationDetail).filter(SalesQuotationDetail.id == detail.id).first()
