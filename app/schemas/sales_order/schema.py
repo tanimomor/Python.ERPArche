@@ -61,6 +61,7 @@ class SalesOrderResponse(BaseModel):
     date: datetime
     customer_id: int
     description: Optional[str]
+    total_amount: Optional[float] = 0
     sales_order_status: SalesOrderStatus
     sales_order_details: List[SalesOrderDetailResponse]
 
