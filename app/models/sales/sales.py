@@ -15,5 +15,7 @@ class Sale(Base):
     customer_id = Column(Integer, ForeignKey('customers.id'), nullable=True)  # Nullable foreign key for customer
     sale_by = Column(Integer, ForeignKey('employees.id'), nullable=True)  # Nullable foreign key for employee
 
+
     # Relationships
     customer = relationship("Customer", backref="sales")  # Relationship
+    sales_returns = relationship("SalesReturn", back_populates="sales")
