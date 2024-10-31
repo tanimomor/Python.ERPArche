@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
 from sqlalchemy.orm import relationship
 from datetime import datetime
-from app.database.async_database import Base
+from app.database.database import Base
 
 
 class Sale(Base):
@@ -15,5 +15,7 @@ class Sale(Base):
     customer_id = Column(Integer, ForeignKey('customers.id'), nullable=True)  # Nullable foreign key for customer
     sale_by = Column(Integer, ForeignKey('employees.id'), nullable=True)  # Nullable foreign key for employee
 
+
     # Relationships
     customer = relationship("Customer", backref="sales")  # Relationship
+    sales_returns = relationship("SalesReturn", back_populates="sales")
