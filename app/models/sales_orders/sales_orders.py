@@ -25,6 +25,7 @@ class SalesOrder(Base):
     description = Column(String, nullable=True)  # Optional description
     sales_order_status = Column(SqlEnum(SalesOrderStatus), nullable=False)  # Using enum for status
     sales_order_details = relationship("SalesOrderDetail", back_populates="sales_order")  # Relationship with SalesOrderDetail
+    total_amount = Column(Float, nullable=False, default=0.0)  # New field for total amount
 
     def __repr__(self):
         return f"<SalesOrder(id={self.id}, sales_order_number='{self.sales_order_number}', date={self.date}, customer_id={self.customer_id})>"

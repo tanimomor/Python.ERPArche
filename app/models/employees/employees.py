@@ -14,6 +14,8 @@ class Employee(Base):
     designation = Column(String)
 
     sales = relationship("Sale", back_populates="employee")
+    #Relationshiop
+    sales_returns = relationship('SalesReturn', back_populates='employee')
 
     def __repr__(self):
         return f"<Employee(id={self.id}, name='{self.name}')>"
