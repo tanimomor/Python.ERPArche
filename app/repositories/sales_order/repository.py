@@ -120,14 +120,18 @@ class SalesOrderRepository:
         # Start with the base query
         query = self.db.query(SalesOrder)
 
-        # Join with Customer if searching by customer name
+        # Conditionally join with Customer if searching by name or sorting by customer
+        if search or sort_by == "customer":
+            query = query.join(Customer)
+
+        # Apply search filter if provided
         if search:
-            query = query.join(Customer).filter(
+            query = query.filter(
                 (Customer.name.ilike(f"%{search}%")) |
                 (SalesOrder.sales_order_number.ilike(f"%{search}%"))
             )
 
-        # Apply filters
+        # Apply additional filters
         if customer_id:
             query = query.filter(SalesOrder.customer_id == customer_id)
         if order_status:
@@ -143,7 +147,7 @@ class SalesOrderRepository:
         sort_column = {
             "date": SalesOrder.date,
             "status": SalesOrder.sales_order_status,
-            "customer": Customer.name,
+            "customer": Customer.id,
             "total_amount": SalesOrder.total_amount
         }.get(sort_by, SalesOrder.date)  # Default to "date" if sort_by is invalid
 
