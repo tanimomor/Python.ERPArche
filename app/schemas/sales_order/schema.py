@@ -15,7 +15,7 @@ class ProductBase(BaseModel):
 
     # model_config = ConfigDict(from_attributes=True)
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 ########### START: Sale Order Detail Schema ###########
 
@@ -37,7 +37,7 @@ class SalesOrderDetailResponse(SalesOrderDetailBase):
     product: ProductBase
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 ########### ENDS: Sale Order Detail Schema ###########
 
@@ -61,6 +61,7 @@ class SalesOrderResponse(BaseModel):
     date: datetime
     customer_id: int
     description: Optional[str]
+    total_amount: float
     sales_order_status: SalesOrderStatus
     sales_order_details: List[SalesOrderDetailResponse]
 

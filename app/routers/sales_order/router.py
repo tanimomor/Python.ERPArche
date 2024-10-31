@@ -1,10 +1,12 @@
-from typing import List
-from fastapi import APIRouter, Depends, HTTPException
+from datetime import datetime
+from typing import List, Optional
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, selectinload
 from starlette import status
 from app.database.database import get_db
+from app.models.customers.customers import Customer
 from app.models.products.products import Product
-from app.models.sales_orders.sales_orders import SalesOrder, SalesOrderDetail
+from app.models.sales_orders.sales_orders import SalesOrder, SalesOrderDetail, SalesOrderStatus
 from app.repositories.sales_order.repository import SalesOrderRepository
 from app.schemas.sales_order.schema import SalesOrderResponse, ProductBase, SalesOrderDetailResponse, \
     SalesOrderDetailCreate, SalesOrderCreate, SalesOrderUpdate
@@ -53,10 +55,47 @@ def create_sales_order_detail(
     db.refresh(new_sales_order_detail)
     return new_sales_order_detail
 
-@sales_order_router.get("/", response_model=List[SalesOrderResponse], status_code=200)
-async def get_all_sales_orders(db: Session = Depends(get_db)):
-    sales_orders = db.query(SalesOrder).options(selectinload(SalesOrder.sales_order_details)).all()
-    return sales_orders
+
+@sales_order_router.get("/", response_model=List[SalesOrderResponse])
+def list_sales_orders(
+        page: int = 1,
+        limit: int = 10,
+        search: Optional[str] = Query(None, description="Search by customer name or order ID"),
+        order_status: Optional[SalesOrderStatus] = Query(None),
+        date_from: Optional[datetime] = None,
+        date_to: Optional[datetime] = None,
+        customer_id: Optional[int] = Query(None, description="Filter by customer ID"),
+        sort_by: Optional[str] = Query("date", description="Sort by 'date', 'status', 'customer', or 'total_amount'"),
+        order: Optional[str] = Query("asc", description="Order 'asc' or 'desc'"),
+        db: Session = Depends(get_db)
+):
+    # Build the base query
+    sales_order_repository = SalesOrderRepository(db)
+    sales_orders = sales_order_repository.list_sales_orders(
+        page=page,
+        limit=limit,
+        search=search,
+        order_status=order_status,
+        date_from=date_from,
+        date_to=date_to,
+        customer_id=customer_id,
+        sort_by=sort_by,
+        order=order
+    )
+    return [
+        SalesOrderResponse(
+            id=order.id,
+            sales_order_number=order.sales_order_number,
+            reference_number=order.reference_number,
+            date=order.date,
+            customer_id=order.customer_id,
+            description=order.description,
+            total_amount=order.total_amount,
+            sales_order_status=order.sales_order_status,
+            sales_order_details=order.sales_order_details
+        )
+        for order in sales_orders
+    ]
 
 @sales_order_router.get("/{order_id}", response_model=SalesOrderResponse, status_code=200)
 async def get_sales_order_by_id(order_id: int, db: Session = Depends(get_db)):
