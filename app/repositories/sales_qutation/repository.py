@@ -178,10 +178,14 @@ class SalesQuotationRepository:
         existing_detail_ids = {detail.id for detail in existing_details}
         new_detail_ids = set()
         seen_product_ids = set()
-
+        invalid_product_ids = []
         # Process each detail item
         for detail in details:
             sub_total = (detail.quantity * detail.unit_price) - detail.item_discount
+            product = self.db.query(Product).filter(Product.id == detail.product_id).first()
+            if not product:
+                invalid_product_ids.append(detail.product_id)
+                continue
             if detail.product_id in seen_product_ids:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
@@ -208,6 +212,13 @@ class SalesQuotationRepository:
                 )
                 self.db.add(db_detail)
             new_detail_ids.add(db_detail.id)
+
+        if invalid_product_ids:
+            self.db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={"message": "One or more product IDs not found", "invalid_ids": invalid_product_ids}
+            )
 
         # Delete details no longer in the input
         for detail in existing_details:
