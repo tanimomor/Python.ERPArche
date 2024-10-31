@@ -7,8 +7,8 @@ from decimal import Decimal
 
 class SalesOrderStatus(str, Enum):
     PENDING = "PENDING"
-    INPROGRESS = "INPROGRESS"
-    ONTHEWAY = "ONTHEWAY"
+    IN_PROGRESS = "IN_PROGRESS"
+    ON_THE_WAY = "ON_THE_WAY"
     COMPLETED = "COMPLETED"
     CANCELED = "CANCELED"
 
@@ -59,8 +59,8 @@ class SalesOrderDetailResponse(BaseModel):
 
 class SalesOrderResponseStatus(str, Enum):
     PENDING = "Pending"
-    INPROGRESS = "In Progress"
-    ONTHEWAY = "On The Way"
+    IN_PROGRESS = "In Progress"
+    ON_THE_WAY = "On The Way"
     COMPLETED = "Completed"
     CANCELED = "Canceled"
 

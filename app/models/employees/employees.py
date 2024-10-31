@@ -1,5 +1,7 @@
 from sqlalchemy import Column, Integer, String
-from app.database.async_database import Base
+from sqlalchemy.orm import relationship
+from app.database.database import Base
+
 
 class Employee(Base):
     __tablename__ = 'employees'
@@ -10,6 +12,8 @@ class Employee(Base):
     phone_number = Column(String, nullable=False)
     email = Column(String)
     designation = Column(String)
+
+    sales = relationship("Sale", back_populates="employee")
 
     def __repr__(self):
         return f"<Employee(id={self.id}, name='{self.name}')>"

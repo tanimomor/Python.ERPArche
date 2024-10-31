@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String
 from sqlalchemy.orm import relationship
-from app.database.async_database import Base
+from app.database.database import Base
 
 class LeaveType(Base):
     __tablename__ = 'leave_types'

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Float, Numeric
+from sqlalchemy import Column, Integer, String
 from sqlalchemy.orm import relationship
 
 from app.database.database import Base
@@ -11,7 +11,8 @@ class Customer(Base):
     address = Column(String, nullable=True)  # Optional address
     phone_number = Column(String, nullable=False)  # Required phone number
     email = Column(String, nullable=True)  # Optional email
+    
     sales_orders = relationship('SalesOrder', back_populates='customer')
-
+    sale = relationship("Sale", back_populates="customer")
     def __repr__(self):
         return f"<Customer(id={self.id}, name='{self.name}', phone_number='{self.phone_number}')>"

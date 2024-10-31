@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, ForeignKey, Enum as SqlEnum, Numeric
 from sqlalchemy.orm import relationship
-from app.database.async_database import Base
+from app.database.database import Base
 from enum import Enum
 
 class VoucherType(Enum):
