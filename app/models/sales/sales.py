@@ -1,7 +1,6 @@
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
 from sqlalchemy.orm import relationship
 from datetime import datetime
-
 from app.database.database import Base
 
 
@@ -18,3 +17,4 @@ class Sale(Base):
 
     # Relationships
     customer = relationship("Customer", backref="sales")  # Relationship
+    sales_returns = relationship("SalesReturn", back_populates="sales")

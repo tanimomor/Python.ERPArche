@@ -12,6 +12,7 @@ from app.routers.financial_years import routers as financial_years_routers
 from app.routers.public_holidays import routers as public_holidays_routers
 from app.routers.sales_order.router import sales_order_router, sales_order_utilities
 from app.routers.sales_qutation.router import sales_quotations_router
+from app.routers.create_sales_return.routers import router as create_sales_return
 
 app = FastAPI()
 
@@ -19,6 +20,9 @@ app = FastAPI()
 Base.metadata.create_all(bind=engine)
 
 app.include_router(sales_quotations_router)
+app.include_router(sales_order_utilities)
+app.include_router(sales_order_router)
+
 app.include_router(sales_order_utilities)
 app.include_router(sales_order_router)
 # Include routers
@@ -29,9 +33,8 @@ app.include_router(leave_years_routers.router)
 app.include_router(financial_years_routers.router)
 app.include_router(public_holidays_routers.router)
 
-app.include_router(sales_order_utilities)
-app.include_router(sales_order_router)
 app.include_router(create_expense_router, prefix='/create_expense', tags=['Create Expense'])
+app.include_router(create_sales_return, prefix='/create_sales_return', tags=['Create Sales Return'])
 
 logger.add("app_logs.log", rotation="1 MB")
 

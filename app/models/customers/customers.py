@@ -12,6 +12,7 @@ class Customer(Base):
     phone_number = Column(String, nullable=False)
     email = Column(String, nullable=True)
     sales_orders = relationship('SalesOrder', back_populates='customer')
+    sales_returns = relationship('SalesReturn', back_populates='customer')
     sales_quotations = relationship('SalesQuotation', back_populates='customer')  # Add this line
 
     def __repr__(self):
