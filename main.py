@@ -18,6 +18,9 @@ app = FastAPI()
 # Create the database tables
 Base.metadata.create_all(bind=engine)
 
+
+app.include_router(sales_order_utilities)
+app.include_router(sales_order_router)
 # Include routers
 app.include_router(expense_category_router)
 # app.include_router(product.router, prefix='/products', tags=['Products'])
@@ -26,8 +29,6 @@ app.include_router(leave_years_routers.router)
 app.include_router(financial_years_routers.router)
 app.include_router(public_holidays_routers.router)
 
-app.include_router(sales_order_utilities)
-app.include_router(sales_order_router)
 app.include_router(create_expense_router, prefix='/create_expense', tags=['Create Expense'])
 app.include_router(create_sales_return, prefix='/create_sales_return', tags=['Create Sales Return'])
 

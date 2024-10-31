@@ -7,8 +7,8 @@ import os
 from dotenv import load_dotenv
 
 from alembic import context
-from app.database.async_database import Base
 
+from app.database.database import Base
 # MODELS
 
 from app.models.customers.customers import Customer
