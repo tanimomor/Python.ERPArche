@@ -32,6 +32,11 @@ class SalesOrderRepository:
         existing_details = {detail.product_id: detail for detail in sales_order.sales_order_details}
         new_details = {detail.product_id: detail for detail in order_data.sales_order_details}
         # Update existing and add new details
+        # Remove missing details
+        for product_id in existing_details.keys():
+            if product_id not in new_details:
+                self.db.delete(existing_details[product_id])
+                
         for product_id, detail in new_details.items():
             if product_id in existing_details:
                 existing_detail = existing_details[product_id]
@@ -43,10 +48,6 @@ class SalesOrderRepository:
                 new_detail = SalesOrderDetail(**detail.model_dump(), sales_order_id=sales_order.id)  # Use model_dump()
                 self.db.add(new_detail)
 
-        # Remove missing details
-        for product_id in existing_details.keys():
-            if product_id not in new_details:
-                self.db.delete(existing_details[product_id])
 
         self.db.commit()
         self.db.refresh(sales_order)
