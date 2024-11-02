@@ -1,6 +1,6 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
-from app.database.database import Base
+from sqlalchemy import Column, Integer, String
 from sqlalchemy.orm import relationship
+from app.database.database import Base
 
 
 class Employee(Base):
@@ -13,6 +13,7 @@ class Employee(Base):
     email = Column(String)
     designation = Column(String)
 
+    sales = relationship("Sale", back_populates="employee")
     #Relationshiop
     sales_returns = relationship('SalesReturn', back_populates='employee')
 

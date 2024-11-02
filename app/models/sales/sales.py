@@ -1,8 +1,9 @@
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
 from sqlalchemy.orm import relationship
 from datetime import datetime
-from app.database.database import Base
+from ...database.database import Base
 
+from ..employees.employees import Employee
 
 class Sale(Base):
     __tablename__ = 'sales'
@@ -16,5 +17,11 @@ class Sale(Base):
     sale_by = Column(Integer, ForeignKey('employees.id'), nullable=True)  # Nullable foreign key for employee
 
     # Relationships
-    customer = relationship("Customer", backref="sales")  # Relationship
+    employee = relationship("Employee", back_populates="sales")
+    customer = relationship("Customer", back_populates="sale")  # Relationship
+    sale_details = relationship("SaleDetail", back_populates="sale", cascade="all, delete-orphan")
     sales_returns = relationship("SalesReturn", back_populates="sales")
+
+    def __repr__(self):
+        return f"<Sale(id={self.id}, sale_number={self.sale_number}, customer_id={self.customer_id}, customer_id={self.customer_id})>"
+    
