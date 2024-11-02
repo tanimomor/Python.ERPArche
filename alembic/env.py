@@ -23,10 +23,11 @@ from app.models.products.products import Product
 from app.models.public_holidays.public_holidays import PublicHoliday
 from app.models.sales.sales import Sale
 from app.models.sales.sales_detail import SaleDetail
-from app.models.sales_orders.sales_orders import SalesOrder
+from app.models.sales_orders.sales_orders import SalesOrder, SalesOrderDetail
 from app.models.vouchers.vouchers import Voucher
 from app.models.vouchers.vouchers import VoucherDetail
 from app.models.warehouses.warehouses import Warehouse
+from app.models.sales_quotation.sales_qutation import SalesQuotation, SalesQuotationDetail
 # MODELS END
 
 load_dotenv()

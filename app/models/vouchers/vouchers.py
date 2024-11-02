@@ -1,7 +1,9 @@
 from sqlalchemy import Column, Integer, String, ForeignKey, Enum as SqlEnum, Numeric
 from sqlalchemy.orm import relationship
-from app.database.database import Base
 from enum import Enum
+
+from app.database.database import Base
+
 
 class VoucherType(Enum):
     CASH = "cash"
