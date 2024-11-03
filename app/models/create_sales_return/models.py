@@ -3,11 +3,6 @@ from enum import Enum
 
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, DECIMAL, Enum as SqlEnum
 from sqlalchemy.orm import relationship
-from app.models.customers.customers import Customer
-from app.models.employees.employees import Employee
-from app.models.sales.sales import Sale
-from app.models.products.products import Product
-# from sqlalchemy.ext.declarative import declarative_base
 from app.database.database import Base
 
 # Base = declarative_base
@@ -36,7 +31,7 @@ class SalesReturn(Base):
     sales = relationship("Sale", back_populates="sales_returns")
 
     #Relationship
-    sales_return_details = relationship("SalesReturnDetail", back_populates="sales_return")
+    sales_return_details = relationship("SalesReturnDetail", back_populates="sales_return", cascade='all, delete-orphan')
 
 
 

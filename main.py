@@ -15,6 +15,7 @@ from app.routers.sales_qutation.router import sales_quotations_router
 from app.routers.update_sales_order import router as update_sales_order
 from app.routers.sales import router as sales_router
 from app.routers.create_sales_return.routers import router as create_sales_return
+from app.routers.delete_sales_return.routers import router as delete_sales_return
 
 app = FastAPI()
 
@@ -41,6 +42,7 @@ app.include_router(update_sales_order.router)
 app.include_router(sales_router.router)
 app.include_router(create_expense_router, prefix='/create_expense', tags=['Create Expense'])
 app.include_router(create_sales_return, prefix='/create_sales_return', tags=['Create Sales Return'])
+app.include_router(delete_sales_return, prefix='/delete_sales_return', tags=['Delete Sales Return'])
 
 logger.add("app_logs.log", rotation="1 MB")
 
