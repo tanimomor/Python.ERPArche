@@ -29,11 +29,13 @@ def create_sales_return(db: Session, sales_return_data: SalesReturnCreateSchema)
     db.refresh(sales_return)
     return sales_return
 
-# def get_sales_return(db: Session, sales_return_id: int):
-#     return db.query(SalesReturn).filter(SalesReturn.id == sales_return_id).first()
 def get_sales_return(db: Session, sales_return_id: int):
-    sales_return = db.query(SalesReturn).filter(SalesReturn.id == sales_return_id).first()
-    if sales_return is None:
-        return {"message": "Data not available"}
-    return sales_return
+    return db.query(SalesReturn).filter(SalesReturn.id == sales_return_id).first()
+
+
+# def get_sales_return(db: Session, sales_return_id: int):
+#     sales_return = db.query(SalesReturn).filter(SalesReturn.id == sales_return_id).first()
+#     if sales_return is None:
+#         return {"message": "Data not available"}
+#     return sales_return
 
