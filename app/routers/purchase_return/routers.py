@@ -11,6 +11,7 @@ from app.models.employees.employees import Employee
 from app.models.purchase.purchase import Purchase, PurchaseDetail
 from app.models.purchase_return.purchase_return import PurchaseReturn, PurchaseReturnDetail
 from app.models.suppliers.suppliers import Supplier
+from app.repository.purchase_return.repository import PurchaseReturnRepository
 from app.schemas.employees.schemas import EmployeeResponse
 from app.schemas.purchase.schema import PurchaseResponse, PurchaseDetailResponse
 from app.schemas.purchase_return.schemas import PurchaseReturnResponse, PurchaseReturnDetailResponse, \
@@ -29,64 +30,71 @@ purchase_return_router_utilities = APIRouter(
 
 @purchase_return_router.post("/", response_model=PurchaseReturnResponse)
 def create_purchase_return(
-    purchase_return_data: PurchaseReturnCreate,
-    db: Session = Depends(get_db)
+        purchase_return_data: PurchaseReturnCreate,
+        db: Session = Depends(get_db)
 ):
+    repo = PurchaseReturnRepository(db)
+
+    existing_purchase_return = repo.get_existing_purchase_return(purchase_return_data.original_purchase_id)
+    if existing_purchase_return:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A purchase return for this original purchase already exists"
+        )
+
     original_purchase = db.query(Purchase).filter(Purchase.id == purchase_return_data.original_purchase_id).first()
     if not original_purchase:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Original purchase not found")
 
-    original_product_ids = {detail.product_id for detail in original_purchase.purchase_details}
+    # Check if the supplier exists
+    if original_purchase.supplier_id:
+        supplier_exists = db.query(Supplier).filter(Supplier.id == original_purchase.supplier_id).first()
+        if not supplier_exists:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found")
 
-    # Step 1: Create the main PurchaseReturn entry
-    new_purchase_return = PurchaseReturn(
-        return_number=purchase_return_data.return_number,
-        reference_number=purchase_return_data.reference_number,
-        return_date=purchase_return_data.return_date,
-        reason=purchase_return_data.reason,
-        supplier_id=purchase_return_data.supplier_id,
-        processed_by=purchase_return_data.processed_by,
-        original_purchase_id=purchase_return_data.original_purchase_id,
-        status=PurchaseReturnStatus.pending,
-        total_amount=Decimal(0)  # Start with zero, will update after calculation
-    )
+    # Check if the processed_by employee exists
+    if purchase_return_data.processed_by:
+        employee_exists = db.query(Employee).filter(Employee.id == purchase_return_data.processed_by).first()
+        if not employee_exists:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Processed by employee not found")
 
-    db.add(new_purchase_return)
-    db.flush()  # Assigns an ID to new_purchase_return without committing
+    original_purchase_details = {
+        detail.product_id: detail for detail in original_purchase.purchase_details
+    }
+
+    new_purchase_return = repo.create_purchase_return(purchase_return_data, original_purchase)
 
     # Step 2: Calculate total amount and add PurchaseReturnDetail entries
     total_amount = Decimal(0)
     for detail_data in purchase_return_data.purchase_return_details:
-        if detail_data.product_id not in original_product_ids:
+        original_detail = original_purchase_details.get(detail_data.product_id)
+        if not original_detail:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Product ID {detail_data.product_id} is not part of the original purchase"
             )
-        
         quantity_returned = Decimal(detail_data.quantity_returned)
         unit_price = Decimal(detail_data.unit_price)
-        item_discount = Decimal(detail_data.item_discount or 0)
+        item_discount = original_detail.item_discount or Decimal(0)
+
+        # Check that the returned quantity does not exceed the original quantity
+        if quantity_returned > original_detail.quantity:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Returned quantity {quantity_returned} exceeds the original quantity {original_detail.quantity} for product ID {detail_data.product_id}"
+            )
+        if unit_price > original_detail.unit_price:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Unit price {unit_price} exceeds the original unit price {original_detail.unit_price} for product ID {detail_data.product_id}"
+            )
 
         sub_total = quantity_returned * unit_price - item_discount
         total_amount += sub_total
-
-        # Create each PurchaseReturnDetail record
-        new_detail = PurchaseReturnDetail(
-            purchase_return_id=new_purchase_return.id,
-            product_id=detail_data.product_id,
-            quantity_returned=quantity_returned,
-            unit_price=unit_price,
-            sub_total=sub_total,
-            item_discount=item_discount
-        )
-        db.add(new_detail)
+        repo.add_purchase_return_detail(new_purchase_return.id, detail_data, sub_total, item_discount)
 
     # Step 3: Update the total_amount of PurchaseReturn and commit
-    new_purchase_return.total_amount = total_amount
-    db.commit()
-
-    # Refresh the object to load all related data
-    db.refresh(new_purchase_return)
+    repo.update_purchase_return_total(new_purchase_return, total_amount)
     return new_purchase_return
 
 
@@ -124,9 +132,42 @@ def get_purchase_returns(
     return purchase_returns
 
 
+@purchase_return_router.get("/{return_id}", response_model=PurchaseReturnResponse, status_code=status.HTTP_200_OK)
+def get_purchase_return_by_id(
+        return_id: int,
+        db: Session = Depends(get_db)
+):
+    # Query the database for the purchase return by ID
+    purchase_return = db.query(PurchaseReturn).filter(PurchaseReturn.id == return_id).first()
 
+    # If not found, raise a 404 error
+    if not purchase_return:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Purchase return not found")
 
+    return purchase_return
 
+@purchase_return_router.delete("/{purchase_return_id}", response_model=PurchaseReturnResponse)
+def delete_purchase_return(
+        purchase_return_id: int,
+        db: Session = Depends(get_db)
+):
+    repo = PurchaseReturnRepository(db)
+
+    # Step 1: Retrieve the PurchaseReturn to ensure it exists
+    purchase_return = repo.get_purchase_return_by_id(purchase_return_id)
+    if not purchase_return:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Purchase return not found"
+        )
+
+    # Step 2: Delete all associated PurchaseReturnDetails
+    repo.delete_purchase_return_details(purchase_return_id)
+
+    # Step 3: Delete the PurchaseReturn itself
+    repo.delete_purchase_return(purchase_return)
+
+    return purchase_return
 
 
 """

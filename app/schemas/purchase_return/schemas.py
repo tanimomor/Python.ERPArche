@@ -1,3 +1,4 @@
+from decimal import Decimal
 from enum import Enum
 
 from pydantic import BaseModel, Field, condecimal
@@ -12,10 +13,7 @@ class PurchaseReturnStatus(str, Enum):
 class PurchaseReturnDetailBase(BaseModel):
     quantity_returned: float
     unit_price: float
-    sub_total: float
-    item_discount: float
     product_id: int
-    purchase_return_id: int
 
 class PurchaseReturnDetailCreate(PurchaseReturnDetailBase):
     pass
@@ -25,6 +23,9 @@ class PurchaseReturnDetailUpdate(PurchaseReturnDetailBase):
 
 class PurchaseReturnDetailResponse(PurchaseReturnDetailBase):
     id: int
+    sub_total: float
+    purchase_return_id: int
+    item_discount: float
 
     class Config:
         orm_mode = True
@@ -33,9 +34,7 @@ class PurchaseReturnDetailResponse(PurchaseReturnDetailBase):
 class PurchaseReturnBase(BaseModel):
     return_number: str
     reference_number: Optional[str] = None
-    return_date: datetime
     reason: Optional[str] = None
-    supplier_id: Optional[int] = None
     processed_by: Optional[int] = None
     original_purchase_id: int
 
@@ -47,8 +46,10 @@ class PurchaseReturnUpdate(PurchaseReturnBase):
 
 class PurchaseReturnResponse(PurchaseReturnBase):
     id: int
+    supplier_id: Optional[int] = None
     total_amount: condecimal(max_digits=10, decimal_places=2)
     status: PurchaseReturnStatus
+    return_date: datetime
     purchase_return_details: List[PurchaseReturnDetailResponse]
 
     class Config:
