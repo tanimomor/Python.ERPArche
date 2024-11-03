@@ -10,7 +10,7 @@ from app.routers.create_expense.routers import router as create_expense_router
 from app.routers.leave_years import routers as leave_years_routers
 from app.routers.financial_years import routers as financial_years_routers
 from app.routers.public_holidays import routers as public_holidays_routers
-from app.routers.purchase_return.routers import purchase_return_router
+from app.routers.purchase_return.routers import purchase_return_router, purchase_return_router_utilities
 from app.routers.sales_order.router import sales_order_router, sales_order_utilities
 from app.routers.sales_qutation.router import sales_quotations_router
 from app.routers.update_sales_order import router as update_sales_order
@@ -23,6 +23,7 @@ app = FastAPI()
 Base.metadata.create_all(bind=engine)
 
 app.include_router(purchase_return_router)
+app.include_router(purchase_return_router_utilities)
 app.include_router(sales_quotations_router)
 app.include_router(sales_order_utilities)
 app.include_router(sales_order_router)

@@ -3,6 +3,10 @@ from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.database.database import Base
 
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Float, Numeric
+from sqlalchemy.orm import relationship
+from datetime import datetime
+
 class PurchaseReturn(Base):
     __tablename__ = "purchase_returns"
 
@@ -11,6 +15,9 @@ class PurchaseReturn(Base):
     reference_number = Column(String, nullable=True)
     return_date = Column(DateTime, default=datetime.utcnow, nullable=False)
     reason = Column(String, nullable=True)
+
+    total_amount = Column(Numeric(10, 2), nullable=False, default=0.00)
+    status = Column(String, nullable=False, default="Pending")
 
     supplier_id = Column(Integer, ForeignKey("suppliers.id"), nullable=True)
     supplier = relationship("Supplier", backref="purchase_returns")
@@ -24,7 +31,8 @@ class PurchaseReturn(Base):
     purchase_return_details = relationship("PurchaseReturnDetail", back_populates="purchase_return")
 
     def __repr__(self):
-        return f"<PurchaseReturn(id={self.id}, return_number='{self.return_number}', return_date={self.return_date})>"
+        return f"<PurchaseReturn(id={self.id}, return_number='{self.return_number}', return_date={self.return_date}, total_amount={self.total_amount}, status='{self.status}')>"
+
 
 class PurchaseReturnDetail(Base):
     __tablename__ = "purchase_return_details"
