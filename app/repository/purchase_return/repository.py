@@ -45,12 +45,12 @@ class PurchaseReturnRepository:
         self.db.flush()  # Flush to assign an ID
         return new_purchase_return
 
-    def add_purchase_return_detail(self, purchase_return_id: int, detail_data, sub_total: Decimal, item_discount: Decimal):
+    def add_purchase_return_detail(self, purchase_return_id: int, detail_data, sub_total: Decimal, item_discount: Decimal, unit_price: Decimal):
         new_detail = PurchaseReturnDetail(
             purchase_return_id=purchase_return_id,
             product_id=detail_data.product_id,
             quantity_returned=detail_data.quantity_returned,
-            unit_price=detail_data.unit_price,
+            unit_price=unit_price,
             sub_total=sub_total,
             item_discount=item_discount
         )

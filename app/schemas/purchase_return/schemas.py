@@ -12,7 +12,6 @@ class PurchaseReturnStatus(str, Enum):
 
 class PurchaseReturnDetailBase(BaseModel):
     quantity_returned: float
-    unit_price: float
     product_id: int
 
 class PurchaseReturnDetailCreate(PurchaseReturnDetailBase):
@@ -25,6 +24,7 @@ class PurchaseReturnDetailResponse(PurchaseReturnDetailBase):
     id: int
     sub_total: float
     purchase_return_id: int
+    unit_price: float
     item_discount: float
 
     class Config:

@@ -74,7 +74,7 @@ def create_purchase_return(
                 detail=f"Product ID {detail_data.product_id} is not part of the original purchase"
             )
         quantity_returned = Decimal(detail_data.quantity_returned)
-        unit_price = Decimal(detail_data.unit_price)
+        unit_price = Decimal(original_detail.unit_price)
         item_discount = original_detail.item_discount or Decimal(0)
 
         # Check that the returned quantity does not exceed the original quantity
@@ -91,7 +91,7 @@ def create_purchase_return(
 
         sub_total = quantity_returned * unit_price - item_discount
         total_amount += sub_total
-        repo.add_purchase_return_detail(new_purchase_return.id, detail_data, sub_total, item_discount)
+        repo.add_purchase_return_detail(new_purchase_return.id, detail_data, sub_total, item_discount, unit_price)
 
     # Step 3: Update the total_amount of PurchaseReturn and commit
     repo.update_purchase_return_total(new_purchase_return, total_amount)
