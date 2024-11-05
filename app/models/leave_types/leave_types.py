@@ -5,14 +5,11 @@ from app.database.database import Base
 
 
 class LeaveType(Base):
-    __tablename__ = 'leave_types'
+    __tablename__ = "leave_types"  # Name of the database table
 
-    id = Column(Integer, primary_key=True)
-    name = Column(String, nullable=False)
-    description = Column(String)
+    id = Column(Integer, primary_key=True, index=True)  # Primary key for LeaveType
+    name = Column(String, unique=True, index=True)  # Unique name for the leave type
+    description = Column(String, nullable=True)  # Optional description field
 
-    # Establishing a relationship with LeaveAllowance
-    leave_allowances = relationship("LeaveAllowance", back_populates="leave_type")  # Deferred reference to LeaveAllowance
-
-    def __repr__(self):
-        return f"<LeaveType(id={self.id}, name='{self.name}', description='{self.description}')>"
+    # One-to-Many relationship with LeaveAllowance
+    allowances = relationship("LeaveAllowance", back_populates="leave_type")

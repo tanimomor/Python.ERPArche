@@ -1,8 +1,10 @@
-# app/routers/create_sales_return/routers.py
+# app/routers/sales_return/routers.py
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from app.repository.create_sales_return.repository import create_sales_return, get_sales_return
-from app.schemas.create_sales_return.schemas import SalesReturnCreateSchema, SalesReturnResponseSchema
+from app.repositories.sales_return.repository import create_sales_return, get_sales_return
+
+from app.repositories.sales_return.repository import delete_sales_return
+from app.schemas.sales_return.schemas import SalesReturnCreateSchema, SalesReturnResponseSchema
 from app.database.database import get_db
 
 router = APIRouter()
@@ -20,4 +22,9 @@ def get_sales_return_endpoint(sales_return_id: int, db: Session = Depends(get_db
     if not sales_return:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Sales return not found.")
     return sales_return
+
+@router.delete("/sales_return/{sales_return_id}")
+def delete_sales_return_endpoint(sales_return_id: int, db: Session = Depends(get_db)):
+    confirmation = delete_sales_return(db, sales_return_id)
+    return confirmation
 
