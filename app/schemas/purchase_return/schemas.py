@@ -36,6 +36,7 @@ class PurchaseReturnBase(BaseModel):
     reference_number: Optional[str] = None
     reason: Optional[str] = None
     processed_by: Optional[int] = None
+    status: Optional[PurchaseReturnStatus] = None
     original_purchase_id: int
 
 class PurchaseReturnCreate(PurchaseReturnBase):
@@ -48,7 +49,6 @@ class PurchaseReturnResponse(PurchaseReturnBase):
     id: int
     supplier_id: Optional[int] = None
     total_amount: condecimal(max_digits=10, decimal_places=2)
-    status: PurchaseReturnStatus
     return_date: datetime
     purchase_return_details: List[PurchaseReturnDetailResponse]
 

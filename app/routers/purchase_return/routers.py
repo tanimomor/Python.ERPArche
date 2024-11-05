@@ -28,6 +28,35 @@ purchase_return_router_utilities = APIRouter(
     tags=['Purchase Returns Utilities'],)
 
 
+@purchase_return_router.put("/{purchase_return_id}", response_model=PurchaseReturnResponse)
+def update_purchase_return(
+        purchase_return_id: int,
+        purchase_return_data: PurchaseReturnCreate,
+        db: Session = Depends(get_db)
+):
+    repo = PurchaseReturnRepository(db)
+
+    # Validate original purchase
+    original_purchase = repo.get_original_purchase(purchase_return_data.original_purchase_id)
+    if not original_purchase:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Original purchase not found")
+
+    # Get or create/update PurchaseReturn
+    try:
+        purchase_return = repo.update_purchase_return(purchase_return_id, purchase_return_data)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+    # Update details if provided
+    if purchase_return_data.purchase_return_details:
+        repo.update_purchase_return_details(purchase_return.id, purchase_return_data.purchase_return_details)
+
+    # Commit changes
+    db.commit()
+    db.refresh(purchase_return)
+
+    return purchase_return
+
 @purchase_return_router.post("/", response_model=PurchaseReturnResponse)
 def create_purchase_return(
         purchase_return_data: PurchaseReturnCreate,
