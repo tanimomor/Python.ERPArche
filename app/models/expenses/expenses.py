@@ -1,6 +1,7 @@
-# models.py
+# leave_allowances.py
 from sqlalchemy import Column, Integer, String, Date, Float
 from app.database.database import Base
+
 
 class Expense(Base):
     __tablename__ = "expenses"

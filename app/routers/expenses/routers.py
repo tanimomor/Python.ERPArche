@@ -4,9 +4,9 @@ from typing import Optional, List, Dict
 import shutil
 import os
 from app.database.database import get_db
-from app.models.create_expense.models import Expense
-from app.repository.create_expense.repository import create_expense, get_expenses, delete_expense, update_expense
-from app.schemas.create_expense.schemas import ExpenseCreate, ExpenseOut, MessageResponse
+from app.models.expenses.expenses import Expense
+from app.repositories.expenses.repository import create_expense, get_expenses, delete_expense, update_expense
+from app.schemas.expenses.schemas import ExpenseCreate, ExpenseOut, MessageResponse
 from datetime import date
 
 router = APIRouter()
@@ -65,9 +65,7 @@ def read_expenses(expense_id: Optional[int] = None, skip: int = 0, limit: int = 
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Expense not found")
     return expenses
 
-# @router.delete("/expenses/{expense_id}", response_model=MessageResponse)
-# def delete_expense_endpoint(expense_id: int, db: Session = Depends(get_db)) -> Dict[str, str]:
-#     return delete_expense(db=db, expense_id=expense_id)
+
 @router.delete("/expenses/{expense_id}", response_model=MessageResponse)
 def delete_expense_endpoint(expense_id: int, db: Session = Depends(get_db)) -> Dict[str, str]:
     result = delete_expense(db=db, expense_id=expense_id)

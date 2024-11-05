@@ -3,8 +3,8 @@ from datetime import date
 from typing import List, Optional
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
-from app.models.create_expense.models import Expense
-from app.schemas.create_expense.schemas import ExpenseCreate
+from app.models.expenses.expenses import Expense
+from app.schemas.expenses.schemas import ExpenseCreate
 
 
 
