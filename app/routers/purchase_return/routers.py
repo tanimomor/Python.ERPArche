@@ -11,11 +11,11 @@ from app.models.employees.employees import Employee
 from app.models.purchase.purchase import Purchase, PurchaseDetail
 from app.models.purchase_return.purchase_return import PurchaseReturn, PurchaseReturnDetail
 from app.models.suppliers.suppliers import Supplier
-from app.repository.purchase_return.repository import PurchaseReturnRepository
+from app.repositories.purchase_return.repository import PurchaseReturnRepository
 from app.schemas.employees.schemas import EmployeeResponse
 from app.schemas.purchase.schema import PurchaseResponse, PurchaseDetailResponse
 from app.schemas.purchase_return.schemas import PurchaseReturnResponse, PurchaseReturnDetailResponse, \
-    PurchaseReturnCreate, PurchaseReturnStatus
+    PurchaseReturnCreate
 from app.schemas.suppliers.schemas import SupplierResponse
 
 purchase_return_router = APIRouter(
