@@ -36,24 +36,7 @@ def update_purchase_return(
 ):
     repo = PurchaseReturnRepository(db)
 
-    # Validate original purchase
-    original_purchase = repo.get_original_purchase(purchase_return_data.original_purchase_id)
-    if not original_purchase:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Original purchase not found")
-
-    # Get or create/update PurchaseReturn
-    try:
-        purchase_return = repo.update_purchase_return(purchase_return_id, purchase_return_data)
-    except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-
-    # Update details if provided
-    if purchase_return_data.purchase_return_details:
-        repo.update_purchase_return_details(purchase_return.id, purchase_return_data.purchase_return_details)
-
-    # Commit changes
-    db.commit()
-    db.refresh(purchase_return)
+    purchase_return = repo.update_purchase_return(purchase_return_data, purchase_return_id)
 
     return purchase_return
 
@@ -63,67 +46,7 @@ def create_purchase_return(
         db: Session = Depends(get_db)
 ):
     repo = PurchaseReturnRepository(db)
-
-    existing_purchase_return = repo.get_existing_purchase_return(purchase_return_data.original_purchase_id)
-    if existing_purchase_return:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="A purchase return for this original purchase already exists"
-        )
-
-    original_purchase = db.query(Purchase).filter(Purchase.id == purchase_return_data.original_purchase_id).first()
-    if not original_purchase:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Original purchase not found")
-
-    # Check if the supplier exists
-    if original_purchase.supplier_id:
-        supplier_exists = db.query(Supplier).filter(Supplier.id == original_purchase.supplier_id).first()
-        if not supplier_exists:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found")
-
-    # Check if the processed_by employee exists
-    if purchase_return_data.processed_by:
-        employee_exists = db.query(Employee).filter(Employee.id == purchase_return_data.processed_by).first()
-        if not employee_exists:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Processed by employee not found")
-
-    original_purchase_details = {
-        detail.product_id: detail for detail in original_purchase.purchase_details
-    }
-
-    new_purchase_return = repo.create_purchase_return(purchase_return_data, original_purchase)
-
-    # Step 2: Calculate total amount and add PurchaseReturnDetail entries
-    total_amount = Decimal(0)
-    for detail_data in purchase_return_data.purchase_return_details:
-        original_detail = original_purchase_details.get(detail_data.product_id)
-        if not original_detail:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Product ID {detail_data.product_id} is not part of the original purchase"
-            )
-        quantity_returned = Decimal(detail_data.quantity_returned)
-        unit_price = Decimal(original_detail.unit_price)
-        item_discount = original_detail.item_discount or Decimal(0)
-
-        # Check that the returned quantity does not exceed the original quantity
-        if quantity_returned > original_detail.quantity:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Returned quantity {quantity_returned} exceeds the original quantity {original_detail.quantity} for product ID {detail_data.product_id}"
-            )
-        if unit_price > original_detail.unit_price:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Unit price {unit_price} exceeds the original unit price {original_detail.unit_price} for product ID {detail_data.product_id}"
-            )
-
-        sub_total = quantity_returned * unit_price - item_discount
-        total_amount += sub_total
-        repo.add_purchase_return_detail(new_purchase_return.id, detail_data, sub_total, item_discount, unit_price)
-
-    # Step 3: Update the total_amount of PurchaseReturn and commit
-    repo.update_purchase_return_total(new_purchase_return, total_amount)
+    new_purchase_return = repo.create_purchase_return(purchase_return_data)
     return new_purchase_return
 
 
