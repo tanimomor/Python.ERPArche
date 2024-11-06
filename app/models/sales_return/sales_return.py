@@ -1,11 +1,9 @@
 from datetime import datetime
 from enum import Enum
-
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, DECIMAL, Enum as SqlEnum
 from sqlalchemy.orm import relationship
 from app.database.database import Base
 
-# Base = declarative_base
 
 class Status(Enum):
     PENDING = "Pending"
@@ -13,6 +11,7 @@ class Status(Enum):
     ON_THE_WAY = "On The Way"
     COMPLETED = "Completed"
     CANCELED = "Canceled"
+
 
 class SalesReturn(Base):
     __tablename__ = 'sales_return'
@@ -32,7 +31,6 @@ class SalesReturn(Base):
 
     #Relationship
     sales_return_details = relationship("SalesReturnDetail", back_populates="sales_return", cascade='all, delete-orphan')
-
 
 
 class SalesReturnDetail(Base):
