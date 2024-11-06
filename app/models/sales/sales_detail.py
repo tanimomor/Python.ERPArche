@@ -1,6 +1,8 @@
 from sqlalchemy import Column, Integer, Float, Numeric, ForeignKey
 from sqlalchemy.orm import relationship
+
 from app.database.database import Base
+
 
 class SaleDetail(Base):
     __tablename__ = 'sale_details'
@@ -13,6 +15,7 @@ class SaleDetail(Base):
     product_id = Column(Integer, ForeignKey('products.id'), nullable=False)  # Foreign key to the Product
     product = relationship("Product", back_populates="sale_details")  # Relationship with Product
     sale_id = Column(Integer, ForeignKey('sales.id'), nullable=False)  # Foreign key to the Sale
+    
     sale = relationship("Sale", back_populates="sale_details")  # Deferred reference to "Sale"
 
     def __repr__(self):
