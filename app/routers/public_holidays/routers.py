@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.schemas.public_holidays.schemas import PublicHolidayCreate, PublicHolidayResponse
-from app.repository.public_holidays.repository import PublicHolidayRepository
+from app.repositories.public_holidays.repository import PublicHolidayRepository
 from ...database.database import get_db
 
 router = APIRouter(
