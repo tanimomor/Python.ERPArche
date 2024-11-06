@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import List, Annotated
 from app.schemas.leave_years.schemas import LeaveYearCreate, LeaveYearResponse
-from ...repository.leave_years.repository import LeaveYearRepository
+from ...repositories.leave_years.repository import LeaveYearRepository
 from ...database.database import get_db
 
 router = APIRouter()

@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from ...database.database import get_db  # Adjust this based on your actual import path
-from ...repository.update_sales_order.repository import SalesOrderRepository
+from ...repositories.update_sales_order.repository import SalesOrderRepository
 from ...schemas.update_sales_order.schema import SalesOrderUpdate, SalesOrderResponse
 router = APIRouter(tags=["Update Sales Order"])
 
