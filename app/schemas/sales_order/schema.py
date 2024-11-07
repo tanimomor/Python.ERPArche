@@ -67,3 +67,10 @@ class SalesOrderResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
+class SalesOrderDeleteResponse(BaseModel):
+    message: str = Field(..., description="Confirmation message for successful deletion")
+    id: int = Field(..., description="ID of the deleted sales order")
+
+    class Config:
+        from_attributes = True
