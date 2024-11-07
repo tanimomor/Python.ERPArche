@@ -9,7 +9,7 @@ from app.models.products.products import Product
 from app.models.sales_orders.sales_orders import SalesOrder, SalesOrderDetail, SalesOrderStatus
 from app.repositories.sales_order.repository import SalesOrderRepository
 from app.schemas.sales_order.schema import SalesOrderResponse, ProductBase, SalesOrderDetailResponse, \
-    SalesOrderDetailCreate, SalesOrderCreate, SalesOrderUpdate
+    SalesOrderDetailCreate, SalesOrderCreate, SalesOrderUpdate, SalesOrderDeleteResponse
 
 sales_order_utilities = APIRouter(
     prefix='/utilites',
@@ -110,3 +110,14 @@ async def create_sales_order(order: SalesOrderCreate, db: Session = Depends(get_
     repository = SalesOrderRepository(db)
     sales_order = repository.create_sales_order(order)
     return sales_order
+
+
+@sales_order_router.delete("/sales_order/{order_id}", response_model=SalesOrderDeleteResponse)
+def delete_sales_order(order_id: int, db: Session = Depends(get_db)):
+    # Initialize repository
+    sales_order_repository = SalesOrderRepository(db)
+
+    # Optionally, prompt for confirmation here in a UI if needed
+    # Proceed to delete the sales order by ID
+    result = sales_order_repository.delete_sales_order_by_id(order_id)
+    return result

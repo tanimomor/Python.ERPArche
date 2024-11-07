@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.models.customers.customers import Customer
 from app.models.products.products import Product
-from app.models.sales_orders.sales_orders import SalesOrder, SalesOrderDetail
+from app.models.sales_orders.sales_orders import SalesOrder, SalesOrderDetail, SalesOrderStatus
 from app.schemas.sales_order.schema import SalesOrderCreate, SalesOrderUpdate
 
 
@@ -187,3 +187,14 @@ class SalesOrderRepository:
         self.db.commit()
         self.db.refresh(sales_order)
         return sales_order
+
+    #delete sales order
+    def delete_sales_order_by_id(self, order_id: int):
+        sales_order = self.db.query(SalesOrder).filter(SalesOrder.id == order_id).first()
+        if not sales_order:
+            raise HTTPException(status_code=404, detail="Sales order not found")
+        if sales_order.sales_order_status == SalesOrderStatus.COMPLETED:
+            raise HTTPException(status_code=403, detail="Completed orders cannot be deleted")
+        self.db.delete(sales_order)
+        self.db.commit()
+        return {"message": "Sales order deleted successfully"}
