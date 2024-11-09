@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from ...database.database import get_db  # Your function to get the DB session
 from ...schemas.sales.schema import CreateSale, SaleResponse,EmployeeID  # Import your Pydantic schemas
-from ...repository.sales.repository import SaleRepository  # Your SaleRepository class
+from ...repositories.sales.repository import SaleRepository  # Your SaleRepository class
 
 router = APIRouter(tags=["Sales Segment"])
 

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List
 from app.schemas.financial_years.schemas import FinancialYearCreate, FinancialYearResponse
-from ...repository.financial_years.repository import FinancialYearRepository
+from ...repositories.financial_years.repository import FinancialYearRepository
 from ...database.database import get_db
 
 router = APIRouter()

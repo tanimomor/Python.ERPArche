@@ -1,7 +1,8 @@
-# app/schemas/create_sales_return/schemas.py
+# app/schemas/sales_return/schemas.py
 from datetime import datetime
 from typing import List, Optional
 from pydantic import BaseModel
+
 
 class SalesReturnDetailSchema(BaseModel):
     product_id: int
@@ -13,6 +14,7 @@ class SalesReturnDetailSchema(BaseModel):
     class Config:
         orm_mode = True
 
+
 class SalesReturnCreateSchema(BaseModel):
     return_number: str
     reference_number: Optional[str] = None
@@ -22,6 +24,7 @@ class SalesReturnCreateSchema(BaseModel):
     processed_by: Optional[int] = None
     original_sale_id: int
     sales_return_details: List[SalesReturnDetailSchema]
+
 
 class SalesReturnResponseSchema(BaseModel):
     id: int
@@ -37,3 +40,18 @@ class SalesReturnResponseSchema(BaseModel):
 
     class Config:
         orm_mode = True
+
+
+class SalesReturnDetailUpdateSchema(BaseModel):
+    product_id: int
+    quantity_returned: float
+    unit_price: float
+    sub_total: float
+    item_discount: Optional[float] = 0.0
+
+
+class SalesReturnUpdateSchema(BaseModel):
+    sales_return_details: List[SalesReturnDetailUpdateSchema]
+
+
+

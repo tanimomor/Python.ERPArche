@@ -4,8 +4,8 @@ from loguru import logger
 
 from app.database.database import engine, Base
 from app.routers.expense_category.router import expense_category_router
-from app.routers.leave_allowance import routers as leave_allowance_routers
-from app.routers.create_expense.routers import router as create_expense_router
+from app.routers.leave_allowances import routers as leave_allowance_routers
+from app.routers.expenses.routers import router as create_expense_router
 # import routers as leave_allowance_routers
 from app.routers.leave_years import routers as leave_years_routers
 from app.routers.financial_years import routers as financial_years_routers
@@ -15,7 +15,9 @@ from app.routers.sales_order.router import sales_order_router, sales_order_utili
 from app.routers.sales_qutation.router import sales_quotations_router
 from app.routers.update_sales_order import router as update_sales_order
 from app.routers.sales import router as sales_router
-from app.routers.create_sales_return.routers import router as create_sales_return
+from app.routers.sales_return.routers import router as create_sales_return
+# from app.routers.sales_return.routers import router as delete_sales_return
+from app.routers.vouchers import router as voucher_router
 
 app = FastAPI()
 
@@ -42,8 +44,12 @@ app.include_router(sales_order_utilities)
 app.include_router(sales_order_router)
 app.include_router(update_sales_order.router)
 app.include_router(sales_router.router)
-app.include_router(create_expense_router, prefix='/create_expense', tags=['Create Expense'])
+app.include_router(create_expense_router, prefix='/expenses', tags=[' Expenses'])
+# app.include_router(create_sales_return, prefix='/sales_return', tags=[' Sales Return'])
+# app.include_router(create_expense_router, prefix='/create_expense', tags=['Create Expense'])
 app.include_router(create_sales_return, prefix='/create_sales_return', tags=['Create Sales Return'])
+app.include_router(voucher_router.router)
+
 
 logger.add("app_logs.log", rotation="1 MB")
 
