@@ -59,29 +59,10 @@ def get_purchase_returns(
         page_size: int = Query(10, description="Items per page"),
         db: Session = Depends(get_db)
 ):
-    # Base query
-    query = db.query(PurchaseReturn)
+    repo = PurchaseReturnRepository(db)
 
     # Apply status filter if provided
-    if status:
-        query = query.filter(PurchaseReturn.status == status)
-
-    # Apply date range filter if provided
-    if start_date and end_date:
-        query = query.filter(and_(PurchaseReturn.return_date >= start_date, PurchaseReturn.return_date <= end_date))
-    elif start_date:
-        query = query.filter(PurchaseReturn.return_date >= start_date)
-    elif end_date:
-        query = query.filter(PurchaseReturn.return_date <= end_date)
-
-    # Sort by date in descending order
-    query = query.order_by(PurchaseReturn.return_date.desc())
-
-    # Apply pagination
-    offset = (page - 1) * page_size
-    purchase_returns = query.offset(offset).limit(page_size).all()
-
-    return purchase_returns
+    return repo.get_all_purchase_returns(status, start_date, end_date, page, page_size)
 
 
 @purchase_return_router.get("/{return_id}", response_model=PurchaseReturnResponse, status_code=status.HTTP_200_OK)
@@ -89,14 +70,8 @@ def get_purchase_return_by_id(
         return_id: int,
         db: Session = Depends(get_db)
 ):
-    # Query the database for the purchase return by ID
-    purchase_return = db.query(PurchaseReturn).filter(PurchaseReturn.id == return_id).first()
-
-    # If not found, raise a 404 error
-    if not purchase_return:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Purchase return not found")
-
-    return purchase_return
+    repo = PurchaseReturnRepository(db)
+    return repo.get_purchase_return_by_id(return_id)
 
 @purchase_return_router.delete("/{purchase_return_id}", response_model=PurchaseReturnResponse)
 def delete_purchase_return(
