@@ -1,4 +1,6 @@
 from fastapi import FastAPI
+from starlette.middleware.cors import CORSMiddleware
+
 from app.database.database import engine, Base
 from loguru import logger
 
@@ -21,6 +23,13 @@ from app.routers.vouchers import router as voucher_router
 
 app = FastAPI()
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],  # Vite's default port
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 # Create the database tables
 Base.metadata.create_all(bind=engine)
 
