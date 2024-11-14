@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import Optional, List
 
 from fastapi import HTTPException
+from sqlalchemy import and_
 from sqlalchemy.orm import Session
 from starlette import status
 
@@ -227,6 +228,36 @@ class PurchaseReturnRepository:
             item_discount=item_discount
         )
         self.db.add(new_detail)
+
+    def get_all_purchase_returns(
+            self,
+            status: Optional[str] = None,
+            start_date: Optional[datetime] = None,
+            end_date: Optional[datetime] = None,
+            page: int = 1,
+            page_size: int = 10
+    ) -> List[PurchaseReturn]:
+        # Base query
+        query = self.db.query(PurchaseReturn)
+
+        # Apply status filter if provided
+        if status:
+            query = query.filter(PurchaseReturn.status == status)
+
+        # Apply date range filter if provided
+        if start_date and end_date:
+            query = query.filter(and_(PurchaseReturn.return_date >= start_date, PurchaseReturn.return_date <= end_date))
+        elif start_date:
+            query = query.filter(PurchaseReturn.return_date >= start_date)
+        elif end_date:
+            query = query.filter(PurchaseReturn.return_date <= end_date)
+
+        # Sort by date in descending order
+        query = query.order_by(PurchaseReturn.return_date.desc())
+
+        # Apply pagination
+        offset = (page - 1) * page_size
+        return query.offset(offset).limit(page_size).all()
 
     def update_purchase_return_total(self, purchase_return, total_amount: Decimal):
         purchase_return.total_amount = total_amount

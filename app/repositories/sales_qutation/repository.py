@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -13,10 +13,34 @@ class SalesQuotationRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    def get_sales_quotations(self):
-        sales_quotations = self.db.query(SalesQuotation).all()
+    def get_sales_quotations(
+        self,
+        page: int = 1,
+        page_size: int = 10,
+        customer_id: Optional[int] = None,
+        status: Optional[SalesQuotationStatus] = None,
+        sort_by: str = "date",
+        order: str = "desc"
+    ):
+        query = self.db.query(SalesQuotation)
 
-        # Convert enum values to strings
+        # Apply filtering
+        if customer_id:
+            query = query.filter(SalesQuotation.customer_id == customer_id)
+        if status:
+            query = query.filter(SalesQuotation.sales_quotation_status == status)
+
+        # Apply sorting
+        sort_column = getattr(SalesQuotation, sort_by, SalesQuotation.date)
+        if order.lower() == "desc":
+            sort_column = sort_column.desc()
+        query = query.order_by(sort_column)
+
+        # Apply pagination
+        offset = (page - 1) * page_size
+        sales_quotations = query.offset(offset).limit(page_size).all()
+
+        # Convert enum values to strings for the response
         for quotation in sales_quotations:
             quotation.sales_quotation_status = quotation.sales_quotation_status.value
 

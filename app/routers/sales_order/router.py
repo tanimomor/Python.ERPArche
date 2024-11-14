@@ -57,7 +57,7 @@ def create_sales_order_detail(
 
 
 @sales_order_router.get("/", response_model=List[SalesOrderResponse])
-def list_sales_orders(
+def get_sales_orders(
         page: int = 1,
         limit: int = 10,
         search: Optional[str] = Query(None, description="Search by customer name or order ID"),
