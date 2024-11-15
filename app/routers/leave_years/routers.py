@@ -4,62 +4,40 @@ from typing import List, Annotated
 from app.schemas.leave_years.schemas import LeaveYearCreate, LeaveYearResponse
 from ...repositories.leave_years.repository import LeaveYearRepository
 from ...database.database import get_db
+from ...repositories.my_leaves.repository import MyLeaveRepository
+from ...schemas.my_leaves.schema import MyLeaveResponse, MyLeaveCreate
 
 router = APIRouter()
 
-# Dependency to inject repository
-def get_leave_year_repository(db: Session = Depends(get_db)):
-    return LeaveYearRepository(db)
+def get_my_leave_repository(db: Session = Depends(get_db)):
+    return MyLeaveRepository(db)
 
-# Create Leave Year
-@router.post("/leave_years/", response_model=LeaveYearResponse, tags=["Leave Years"])
-async def create_leave_year(leave_year: LeaveYearCreate, 
-                            leave_year_repo: LeaveYearRepository = Depends(get_leave_year_repository)):
-    # Check for overlapping leave years
-    if leave_year_repo.check_for_overlap(leave_year.start_date, leave_year.end_date):
-        raise HTTPException(status_code=400, detail="The specified leave year overlaps with an existing leave year.")
-    
-    # Create leave year
-    db_leave_year = leave_year_repo.create_leave_year(leave_year)
-    return db_leave_year
+@router.post("/my_leaves/", response_model=MyLeaveResponse, tags=["My Leaves"])
+async def create_my_leave(leave: MyLeaveCreate, leave_repo: MyLeaveRepository = Depends(get_my_leave_repository)):
+    db_leave = leave_repo.create_my_leave(leave)
+    return db_leave
 
-# Update Leave Year
-@router.put("/leave_years/{leave_year_id}", response_model=LeaveYearResponse, tags=["Leave Years"])
-async def update_leave_year(leave_year_id: int, leave_year: LeaveYearCreate,
-                            leave_year_repo: LeaveYearRepository = Depends(get_leave_year_repository)):
-    # Check if the leave year exists
-    existing_leave_year = leave_year_repo.update_leave_year(leave_year_id, leave_year)
-    if not existing_leave_year:
-        raise HTTPException(status_code=404, detail="Leave year not found.")
-    
-    # Check for overlapping leave years
-    if leave_year_repo.check_for_overlap(leave_year.start_date, leave_year.end_date, leave_year_id=leave_year_id):
-        raise HTTPException(status_code=400, detail="The specified leave year overlaps with an existing leave year.")
+@router.get("/my_leaves/{leave_id}", response_model=MyLeaveResponse, tags=["My Leaves"])
+async def get_my_leave(leave_id: int, leave_repo: MyLeaveRepository = Depends(get_my_leave_repository)):
+    db_leave = leave_repo.get_my_leave(leave_id)
+    if not db_leave:
+        raise HTTPException(status_code=404, detail="Leave request not found.")
+    return db_leave
 
-    # Update leave year
-    return existing_leave_year
+@router.get("/my_leaves/", response_model=List[MyLeaveResponse], tags=["My Leaves"])
+async def get_all_my_leaves(leave_repo: MyLeaveRepository = Depends(get_my_leave_repository)):
+    return leave_repo.get_all_my_leaves()
 
-# Delete Leave Year
-@router.delete("/leave_years/{leave_year_id}", tags=["Leave Years"])
-async def delete_leave_year(leave_year_id: int, 
-                            leave_year_repo: LeaveYearRepository = Depends(get_leave_year_repository)):
-    # Check if the leave year exists
-    success = leave_year_repo.delete_leave_year(leave_year_id)
+@router.put("/my_leaves/{leave_id}", response_model=MyLeaveResponse, tags=["My Leaves"])
+async def update_my_leave(leave_id: int, leave: MyLeaveCreate, leave_repo: MyLeaveRepository = Depends(get_my_leave_repository)):
+    db_leave = leave_repo.update_my_leave(leave_id, leave)
+    if not db_leave:
+        raise HTTPException(status_code=404, detail="Leave request not found.")
+    return db_leave
+
+@router.delete("/my_leaves/{leave_id}", tags=["My Leaves"])
+async def delete_my_leave(leave_id: int, leave_repo: MyLeaveRepository = Depends(get_my_leave_repository)):
+    success = leave_repo.delete_my_leave(leave_id)
     if not success:
-        raise HTTPException(status_code=404, detail="Leave year not found.")
-    
-    return {"message": "Leave year deleted successfully"}
-
-@router.get("/leave_years/{leave_year_id}", response_model=LeaveYearResponse, tags=["Leave Years"])
-async def read_leave_year(leave_year_id: int, repository: LeaveYearRepository = Depends(get_leave_year_repository)):
-    existing_leave_year = repository.get_by_id(leave_year_id)
-    if existing_leave_year is None:
-        raise HTTPException(status_code=404, detail="Leave year not found")
-    return existing_leave_year
-
-@router.get("/leave_years/", response_model=List[LeaveYearResponse], tags=["Leave Years"])
-async def get_all_leave_years(repository: LeaveYearRepository = Depends(get_leave_year_repository)):
-    leave_years = repository.get_all()
-    if not leave_years:
-        raise HTTPException(status_code=404, detail="No Leave year found")
-    return leave_years
+        raise HTTPException(status_code=404, detail="Leave request not found.")
+    return {"message": "Leave request deleted successfully"}
