@@ -11,6 +11,7 @@ from app.routers.expenses.routers import router as create_expense_router
 # import routers as leave_allowance_routers
 from app.routers.leave_years import routers as leave_years_routers
 from app.routers.financial_years import routers as financial_years_routers
+from app.routers.my_leaves.router import my_leave_router
 from app.routers.public_holidays import routers as public_holidays_routers
 from app.routers.purchase_return.routers import purchase_return_router, purchase_return_router_utilities
 from app.routers.sales_order.router import sales_order_router, sales_order_utilities
@@ -33,6 +34,7 @@ app.add_middleware(
 # Create the database tables
 Base.metadata.create_all(bind=engine)
 
+app.include_router(my_leave_router, prefix="/my_leaves", tags=["My Leaves"])
 app.include_router(purchase_return_router)
 app.include_router(purchase_return_router_utilities)
 app.include_router(sales_quotations_router)
