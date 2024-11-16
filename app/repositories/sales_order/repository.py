@@ -174,19 +174,19 @@ class SalesOrderRepository:
         # Fetch all SalesOrders
         return self.db.query(SalesOrder).all()
 
-    def update_sales_order(self, order_id: int, order_data: SalesOrderUpdate):
-        sales_order = self.get_sales_order(order_id)
-        if not sales_order:
-            return None
-        if sales_order.sales_order_status not in ["Pending", "In Progress", "Canceled"]:
-            return None  # Only update if the status is updatable
+    # def update_sales_order(self, order_id: int, order_data: SalesOrderUpdate):
+    #     sales_order = self.get_sales_order(order_id)
+    #     if not sales_order:
+    #         return None
+    #     if sales_order.sales_order_status not in ["Pending", "In Progress", "Canceled"]:
+    #         return None  # Only update if the status is updatable
 
-        sales_order.sales_order_status = order_data.sales_order_status
-        if order_data.description:
-            sales_order.description = order_data.description
-        self.db.commit()
-        self.db.refresh(sales_order)
-        return sales_order
+    #     sales_order.sales_order_status = order_data.sales_order_status
+    #     if order_data.description:
+    #         sales_order.description = order_data.description
+    #     self.db.commit()
+    #     self.db.refresh(sales_order)
+    #     return sales_order
 
     #delete sales order
     def delete_sales_order_by_id(self, order_id: int):
@@ -198,3 +198,47 @@ class SalesOrderRepository:
         self.db.delete(sales_order)
         self.db.commit()
         return {"message": "Sales order deleted successfully"}
+    
+    def update_sales_order(self, order_id: int, order_data: SalesOrderUpdate):
+        sales_order = self.db.query(SalesOrder).filter(SalesOrder.id == order_id).first()
+
+        if not sales_order:
+            return None
+
+        # Update fields of the SalesOrder
+        sales_order.sales_order_number = order_data.sales_order_number
+        sales_order.reference_number = order_data.reference_number
+        sales_order.date = order_data.date
+        sales_order.customer_id = order_data.customer_id
+        sales_order.description = order_data.description
+        sales_order.sales_order_status = order_data.sales_order_status
+        
+        # Manage SalesOrderDetails
+        existing_details = {detail.product_id: detail for detail in sales_order.sales_order_details}
+        new_details = {detail.product_id: detail for detail in order_data.sales_order_details}
+
+        # Update existing and add new details
+        # Remove missing details
+        for product_id in existing_details.keys():
+            if product_id not in new_details:
+                self.db.delete(existing_details[product_id])
+
+        total_amount = 0.0
+        
+        for product_id, detail in new_details.items():
+            if product_id in existing_details:
+                existing_detail = existing_details[product_id]
+                existing_detail.quantity = detail.quantity
+                existing_detail.unit_price = detail.unit_price
+                existing_detail.subtotal = self._calculate_subtotal(detail)
+                existing_detail.item_discount = detail.item_discount
+                total_amount += self._calculate_subtotal(detail)
+            else:
+                new_detail = SalesOrderDetail(**detail.model_dump(), sales_order_id=sales_order.id)  # Use model_dump()
+                total_amount += self._calculate_subtotal(detail)
+                self.db.add(new_detail)
+
+        sales_order.total_amount = total_amount
+        self.db.commit()
+        self.db.refresh(sales_order)
+        return sales_order

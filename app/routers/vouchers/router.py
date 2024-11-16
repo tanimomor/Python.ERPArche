@@ -10,29 +10,26 @@ router = APIRouter(tags=["Voucher Segment"])
 async def create_voucher(voucher_data: VoucherCreate, db: Session = Depends(get_db)):
     repo = VoucherRepository(db)
 
-    try:
-        voucher = repo.create_voucher(voucher_data)
-        # Constructing the response using the created voucher instance
-        return VoucherResponse(
-            id=voucher.id,
-            voucher_type=voucher.voucher_type,
-            voucher_number=voucher.voucher_number,
-            reference_number=voucher.reference_number,
-            description=voucher.description,
-            account_name=voucher.account_name,
-            details=[
-                {
-                    "id": detail.id,
-                    "account_name": detail.account_name,
-                    "debit_amount": detail.debit_amount,
-                    "credit_amount": detail.credit_amount,
-                    "note": detail.note
-                }
-                for detail in voucher.voucher_details
-            ]
-        )
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+    voucher = repo.create_voucher(voucher_data)
+    # Constructing the response using the created voucher instance
+    return VoucherResponse(
+        id=voucher.id,
+        voucher_type=voucher.voucher_type,
+        voucher_number=voucher.voucher_number,
+        reference_number=voucher.reference_number,
+        description=voucher.description,
+        account_name=voucher.account_name,
+        details=[
+            {
+                "id": detail.id,
+                "account_name": detail.account_name,
+                "debit_amount": detail.debit_amount,
+                "credit_amount": detail.credit_amount,
+                "note": detail.note
+            }
+            for detail in voucher.voucher_details
+        ]
+    )
 
 @router.get("/vouchers/{voucher_id}", response_model=VoucherResponse)
 async def get_voucher(voucher_id: int, db: Session = Depends(get_db)):
