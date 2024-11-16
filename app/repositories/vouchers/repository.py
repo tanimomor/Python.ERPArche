@@ -17,22 +17,17 @@ class VoucherRepository:
             account_name = voucher_data.account_name
         )
 
-        # Persist Voucher to get the voucher ID before adding VoucherDetails
-        self.db.add(voucher)
-        self.db.commit()
-        self.db.refresh(voucher)  # Refresh to get the generated voucher ID and other fields
-
         # Add VoucherDetails with the created voucher_id
         for detail_data in voucher_data.voucher_details:
-            voucher_detail = VoucherDetail(
+            voucher.voucher_details.append(
+            VoucherDetail(
                 account_name = detail_data.account_name,
                 debit_amount = detail_data.debit_amount,
                 credit_amount = detail_data.credit_amount,
-                note = detail_data.note,
-                voucher_id = voucher.id  # Use the created voucher's ID
-            )
-            voucher.voucher_details.append(voucher_detail)
+                note = detail_data.note
+            ))
 
+        self.db.add(voucher)
         # Persist VoucherDetails to the database
         self.db.commit()  # Commit after adding VoucherDetails
         self.db.refresh(voucher)

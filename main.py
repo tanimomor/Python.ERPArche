@@ -16,7 +16,6 @@ from app.routers.public_holidays import routers as public_holidays_routers
 from app.routers.purchase_return.routers import purchase_return_router, purchase_return_router_utilities
 from app.routers.sales_order.router import sales_order_router, sales_order_utilities
 from app.routers.sales_qutation.router import sales_quotations_router
-from app.routers.update_sales_order import router as update_sales_order
 from app.routers.sales import router as sales_router
 from app.routers.sales_return.routers import router as create_sales_return
 # from app.routers.sales_return.routers import router as delete_sales_return
@@ -53,7 +52,6 @@ app.include_router(public_holidays_routers.router)
 
 app.include_router(sales_order_utilities)
 app.include_router(sales_order_router)
-app.include_router(update_sales_order.router)
 app.include_router(sales_router.router)
 app.include_router(create_expense_router, prefix='/expenses', tags=[' Expenses'])
 # app.include_router(create_sales_return, prefix='/sales_return', tags=[' Sales Return'])

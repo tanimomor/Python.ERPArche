@@ -121,3 +121,11 @@ def delete_sales_order(order_id: int, db: Session = Depends(get_db)):
     # Proceed to delete the sales order by ID
     result = sales_order_repository.delete_sales_order_by_id(order_id)
     return result
+
+@sales_order_router.put("/{order_id}", response_model=SalesOrderResponse)
+def update_sales_order(order_id: int, order_data: SalesOrderUpdate, db: Session = Depends(get_db)):
+    repository = SalesOrderRepository(db)
+    updated_order = repository.update_sales_order(order_id, order_data)
+    if not updated_order:
+        raise HTTPException(status_code=404, detail="Sales order not found")
+    return updated_order

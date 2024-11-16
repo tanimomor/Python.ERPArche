@@ -17,13 +17,7 @@ class VoucherDetailCreate(VoucherDetailBase):
 
 class VoucherDetailUpdate(VoucherDetailBase):
     id: int  # Include ID for updating specific voucher details
-'''
-class VoucherDetailResponse(VoucherDetailBase):
-    id: int  # ID field for reading details
 
-    class Config:
-        orm_mode = True
-'''
 # Voucher Schemas
 
 class VoucherBase(BaseModel):
@@ -38,14 +32,7 @@ class VoucherCreate(VoucherBase):
 
 class VoucherUpdate(VoucherBase):
     voucher_details: List[VoucherDetailUpdate]  # List of details for voucher update
-'''
-class VoucherResponse(VoucherBase):
-    id: int
-    voucher_details: List[VoucherDetailResponse]  # List of related voucher details
 
-    class Config:
-        orm_mode = True
-'''
 
 class VoucherDetailResponse(BaseModel):
     id: int

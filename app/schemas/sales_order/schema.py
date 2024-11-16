@@ -74,3 +74,27 @@ class SalesOrderDeleteResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+#Schema to Update a Sales Order
+class UpdateSalesOrderStatus(str, Enum):
+    PENDING = "PENDING"
+    IN_PROGRESS = "IN_PROGRESS"
+    ON_THE_WAY = "ON_THE_WAY"
+    COMPLETED = "COMPLETED"
+    CANCELED = "CANCELED"
+    
+
+class UpdateSalesOrderBase(BaseModel):
+    sales_order_number: str
+    reference_number: Optional[str] = None
+    date: datetime
+    customer_id: int
+    description: Optional[str] = None
+    sales_order_status: UpdateSalesOrderStatus
+    sales_order_details: list[SalesOrderDetailCreate]
+
+class SalesOrderUpdate(UpdateSalesOrderBase):
+
+    class Config:
+        orm_mode = True

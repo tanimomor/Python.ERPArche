@@ -9,7 +9,6 @@ router = APIRouter(tags=["Sales Segment"])
 @router.post("/sales/", response_model=SaleResponse)
 async def create_sale(sale: CreateSale, employee_id: EmployeeID, db: Session = Depends(get_db)):
     repo = SaleRepository(db)
-
     try:
         sale = repo.create_sale(sale, employee_id)
         # Constructing the response using the created sale instance
@@ -83,7 +82,8 @@ async def get_sales(db: Session = Depends(get_db)):
     ]
 
 @router.get("/sales/{sale_id}", response_model=SaleResponse)
-async def get_sale(sale_id: int, sale_repo: SaleRepository = Depends(get_db)):
+async def get_sale(sale_id: int, db: Session = Depends(get_db)):
+    sale_repo = SaleRepository(db)
     sale = sale_repo.get_sales(sale_id)
     if sale is None:
         raise HTTPException(status_code=404, detail="Sale not found")
