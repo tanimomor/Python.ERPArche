@@ -1,7 +1,7 @@
 from typing import Optional
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, desc, asc, or_, func
 from sqlalchemy.orm import Session
 
 from app.models.expense_categories.expense_categories import ExpenseCategory
@@ -14,21 +14,42 @@ class ExpenseCategoryRepository:
 
     def fetch_all_categories(
             self,
-            category: Optional[str] = None,
-            type: Optional[str] = None,
-            is_active: Optional[bool] = None
+            search: Optional[str] = None,
+            sort_field: str = "id",  # Default sorting by id
+            sort_order: str = "desc",  # Default sort order set to "desc"
+            limit: int = 10,
+            offset: int = 0,
     ):
-        query = select(ExpenseCategory)
+        # Create the base query
+        base_query = select(ExpenseCategory).order_by(desc(ExpenseCategory.id))
 
-        if category:
-            query = query.where(ExpenseCategory.category.ilike(f"%{category}%"))
-        if type:
-            query = query.where(ExpenseCategory.type.ilike(f"%{type}%"))
-        if is_active is not None:
-            query = query.where(ExpenseCategory.is_active == is_active)
+        # Apply filters (e.g., search)
+        if search:
+            base_query = base_query.where(
+                or_(
+                    ExpenseCategory.category.ilike(f"%{search}%"),
+                    ExpenseCategory.code.ilike(f"%{search}%"),
+                )
+            )
 
-        result = self.db.execute(query)
-        return result.scalars().all()
+        # Apply sorting (sort by `id` in descending order by default)
+        sort_column = getattr(ExpenseCategory, sort_field, None)
+        if sort_column:
+            if sort_order == "desc":
+                base_query = base_query.order_by(desc(sort_column))
+            else:
+                base_query = base_query.order_by(asc(sort_column))
+
+        # Get the total count of items (before applying limit and offset)
+        total_items_query = select(func.count()).select_from(base_query.subquery())
+        total_items = self.db.execute(total_items_query).scalar()
+
+        # Apply limit and offset for pagination
+        paginated_query = base_query.limit(limit).offset(offset)
+        result = self.db.execute(paginated_query)
+        items = result.scalars().all()
+
+        return total_items, items
 
     def fetch_by_id(self, expense_category_id: int):
         return self._get_by_id(expense_category_id)
