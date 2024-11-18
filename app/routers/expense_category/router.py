@@ -14,16 +14,39 @@ expense_category_router = APIRouter(
     tags=['Expense Category']
 )
 
-@expense_category_router.get('/', response_model=List[ExpenseCategoryResponse])
+@expense_category_router.get('/')
 def get_expense_categories(
-        db: Session = Depends(get_db),  # Changed to Session
-        category: Optional[str] = Query(None, min_length=1, max_length=100),
-        type: Optional[str] = Query(None, min_length=1, max_length=50),
-        is_active: Optional[bool] = Query(None)
+    db: Session = Depends(get_db),
+    search: Optional[str] = Query(None, min_length=1, max_length=100),
+    sort_field: Optional[str] = Query("id", regex="^(id|category|code|type|is_active)$"),
+    sort_order: Optional[str] = Query("asc", regex="^(asc|desc)$"),
+    limit: int = Query(10, ge=1, le=100),  # Items per page
+    page: int = Query(1, ge=1),  # Current page number
 ):
     repository = ExpenseCategoryRepository(db)
-    categories = repository.fetch_all_categories(category=category, type=type, is_active=is_active)  # Removed await
-    return [ExpenseCategoryResponse.model_validate(category) for category in categories]
+
+    # Calculate offset from page and limit
+    offset = (page - 1) * limit
+
+    total_items, items = repository.fetch_all_categories(
+        search=search,
+        sort_field=sort_field,
+        sort_order=sort_order,
+        limit=limit,
+        offset=offset,
+    )
+
+    total_pages = (total_items + limit - 1) // limit  # Ceiling division for total pages
+
+    return {
+        "total_items": total_items,
+        "total_pages": total_pages,
+        "current_page": page,
+        "items_per_page": limit,
+        "items": [ExpenseCategoryResponse.model_validate(item) for item in items],
+    }
+
+
 
 
 @expense_category_router.get('/{expense_category_id}', response_model=ExpenseCategoryResponse)
