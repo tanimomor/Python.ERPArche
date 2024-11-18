@@ -20,6 +20,8 @@ from app.routers.sales import router as sales_router
 from app.routers.sales_return.routers import router as create_sales_return
 # from app.routers.sales_return.routers import router as delete_sales_return
 from app.routers.vouchers import router as voucher_router
+from app.routers.products import router as product_router
+from app.routers.customers import router as customer_router
 
 app = FastAPI()
 
@@ -58,6 +60,8 @@ app.include_router(create_expense_router, prefix='/expenses', tags=[' Expenses']
 # app.include_router(create_expense_router, prefix='/create_expense', tags=['Create Expense'])
 app.include_router(create_sales_return, prefix='/create_sales_return', tags=['Create Sales Return'])
 app.include_router(voucher_router.router)
+app.include_router(product_router.router)
+app.include_router(customer_router.router)
 
 
 logger.add("app_logs.log", rotation="1 MB")
